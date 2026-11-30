@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e7cf1f0c6f79cc277f1d9556483ac13b",
+    "content-hash": "115cca8fbe3d4cc15bfeecac325e9a7b",
     "packages": [
         {
             "name": "baldinof/roadrunner-bundle",
@@ -1842,16 +1842,16 @@
         },
         {
             "name": "msstc4symfony/metrics-bundle",
-            "version": "v2.3.2",
+            "version": "v2.3.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/msstc4symfony/metrics-bundle.git",
-                "reference": "da095b235dff8f88132f68091ae53a7658dfb83f"
+                "reference": "00da206b81a5425d6db49700fb0c2226464254f9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/msstc4symfony/metrics-bundle/zipball/da095b235dff8f88132f68091ae53a7658dfb83f",
-                "reference": "da095b235dff8f88132f68091ae53a7658dfb83f",
+                "url": "https://api.github.com/repos/msstc4symfony/metrics-bundle/zipball/00da206b81a5425d6db49700fb0c2226464254f9",
+                "reference": "00da206b81a5425d6db49700fb0c2226464254f9",
                 "shasum": ""
             },
             "require": {
@@ -1930,9 +1930,9 @@
                 "symfony"
             ],
             "support": {
-                "source": "https://github.com/msstc4symfony/metrics-bundle/tree/v2.3.2"
+                "source": "https://github.com/msstc4symfony/metrics-bundle/tree/v2.3.3"
             },
-            "time": "2026-11-27T11:03:07+00:00"
+            "time": "2026-11-30T08:20:36+00:00"
         },
         {
             "name": "msstc4symfony/profiling-bundle",
