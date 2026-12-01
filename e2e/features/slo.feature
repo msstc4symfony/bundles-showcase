@@ -1,7 +1,7 @@
 Feature: SLOs are counted by their strategy and evaluated by the generated rules
 
   Scenario: Prometheus and Grafana load what slo:generate produced
-    Then within 330 seconds Prometheus has evaluated the rule groups of "gateway.create_order", "billing.process_payment", "billing.reconcile_payments", "orders.create_order" and "orders.search_index" without errors
+    Then within 330 seconds Prometheus has evaluated the rule groups of "gateway.create_order", "billing.process_payment", "billing.reconcile_payments", "billing.close_day", "orders.create_order" and "orders.search_index" without errors
     And within 60 seconds Grafana has 21 dashboards tagged "slo" with distinct uids in the folder "SLO"
     # prometheus-backfill covers its whole 30d window from the start; SLOs without history may have no value yet.
     And the "slo:window:coverage_ratio" rule of "orders.search_index" "availability" evaluates to exactly 1

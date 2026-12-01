@@ -24,14 +24,14 @@
         },
         {
             "gridPos": {
-                "h": 13,
+                "h": 14,
                 "w": 24,
                 "x": 0,
                 "y": 8
             },
             "id": 2,
             "options": {
-                "content": "| Point | Kind | Status | SLOs | Note |\n| --- | --- | --- | --- | --- |\n| healthcheck-liveliness | http_route | ignored | - | system route |\n| healthcheck-ping | http_route | ignored | - | system route |\n| healthcheck-readiness | http_route | ignored | - | system route |\n| metrics-get | http_route | ignored | - | system route |\n| App\\MessageHandler\\ProcessPaymentHandler::__invoke | messenger_handler | monitored | billing.process_payment | - |\n| Symfony\\Component\\Console\\Messenger\\RunCommandMessageHandler::__invoke | messenger_handler | unsupported | - | sync handling is not measured |\n| Symfony\\Component\\HttpClient\\Messenger\\PingWebhookMessageHandler::__invoke | messenger_handler | unsupported | - | sync handling is not measured |\n| Symfony\\Component\\Messenger\\Handler\\RedispatchMessageHandler::__invoke | messenger_handler | unsupported | - | sync handling is not measured |\n| Symfony\\Component\\Scheduler\\Messenger\\ServiceCallMessageHandler::__invoke | messenger_handler | unsupported | - | sync handling is not measured |\n| App\\Scheduler\\ReconcilePayments::__invoke | scheduled_task | monitored | billing.reconcile_payments | - |\n",
+                "content": "| Point | Kind | Status | SLOs | Note |\n| --- | --- | --- | --- | --- |\n| healthcheck-liveliness | http_route | ignored | - | system route |\n| healthcheck-ping | http_route | ignored | - | system route |\n| healthcheck-readiness | http_route | ignored | - | system route |\n| metrics-get | http_route | ignored | - | system route |\n| App\\MessageHandler\\ProcessPaymentHandler::__invoke | messenger_handler | monitored | billing.process_payment | - |\n| Symfony\\Component\\Console\\Messenger\\RunCommandMessageHandler::__invoke | messenger_handler | unsupported | - | sync handling is not measured |\n| Symfony\\Component\\HttpClient\\Messenger\\PingWebhookMessageHandler::__invoke | messenger_handler | unsupported | - | sync handling is not measured |\n| Symfony\\Component\\Messenger\\Handler\\RedispatchMessageHandler::__invoke | messenger_handler | unsupported | - | sync handling is not measured |\n| Symfony\\Component\\Scheduler\\Messenger\\ServiceCallMessageHandler::__invoke | messenger_handler | unsupported | - | sync handling is not measured |\n| App\\Scheduler\\ReconcilePayments::__invoke | scheduled_task | monitored | billing.reconcile_payments | - |\n| command:app:billing:close-day | scheduled_task | monitored | billing.close_day | - |\n",
                 "mode": "markdown"
             },
             "title": "Points",

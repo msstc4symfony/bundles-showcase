@@ -13,6 +13,10 @@ final class SloCatalogTest extends KernelTestCase
     public function testSlosAreDeclaredWithTheirStrategies(): void
     {
         self::assertSame([
+            'billing.close_day' => [
+                'point_type' => 'scheduled_task',
+                'strategies' => ['availability' => 'dedicated'],
+            ],
             'billing.process_payment' => [
                 'point_type' => 'messenger_message',
                 'strategies' => ['availability' => 'existing_series', 'latency' => 'existing_series'],

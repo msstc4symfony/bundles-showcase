@@ -137,6 +137,7 @@ Loki не опубликован. Локально у владельца 8080 и
   С 2026-11-22 UTC: slo-bundle ^1.0.0-rc.4 (все приложения; rc.4 — consume-only хендлеры), slo-bridge-logic и slo-bridge-profiling ^1.0.0-rc.1 (orders);
   RC разрешены только явным RC-ограничением в корневом `require` (`minimum-stability: stable`).
   С 2026-11-25 UTC: slo-bundle ^1.2 (все приложения; SLO на задачах Scheduler), billing — `symfony/scheduler` 8.1.*.
+  С 2026-12-01 UTC: slo-bundle ^1.5 (все приложения; консольные команды вне Messenger измеряются как `scheduled_task`).
 
 ## SLO (slo-bundle, 2026-11-22 UTC)
 
@@ -147,6 +148,7 @@ Loki не опубликован. Локально у владельца 8080 и
 | `orders.create_order` | Action `App\Application\Order\Create\Action` | Availability 99.9, Latency 300ms/99 (не бакет logic) | existing_series, dedicated |
 | `orders.search_index` | операция в `ElasticaOrderIndex::add()` (`msstc4symfony_slo.operations`) | Availability 99, Latency 100ms/99 | dedicated, dedicated |
 | `billing.reconcile_payments` | задача Scheduler `App\Scheduler\ReconcilePayments::__invoke` (`#[AsPeriodicTask(15, schedule: 'billing')]`, billing-scheduler) | Availability 99, Latency 5s/99 (deadline = порог 5s) | dedicated, dedicated |
+| `billing.close_day` | консольная команда `app:billing:close-day` (`App\Console\CloseDayCommand`, точка `scheduled_task:command:app:billing:close-day`) | Availability 99, deadline 1m | dedicated |
 
 - Остальные маршруты и хендлеры — `#[IgnoreMonitoring(reason)]`, coverage-гейт с дефолтными процентами;
   `SloCatalogTest` каждого приложения закрепляет имена, `point_type`, стратегии и `slo:validate`/`slo:coverage` = 0.
@@ -200,6 +202,9 @@ Loki не опубликован. Локально у владельца 8080 и
   ключе `showcase:billing:reconcile:fail` (`SET … EX <n>` в DB из `REDIS_CACHE_DSN` billing-scheduler через `DockerClient::exec`,
   `#[AfterScenario]` удаляет его), равный рост `started_total` и `finished_total` (шаг `MetricsContext` «… and … have grown equally»).
   Проводку расписания (`billing`, каждые 15 с, `ReconcilePayments::__invoke`) проверяет `apps/billing/tests/Integration/BillingScheduleTest`.
+- `features/console.feature` (2026-12-01 UTC, шаги в `SchedulerContext`): `bin/console app:billing:close-day [--fail]` в
+  billing-scheduler через `DockerClient::execExitCode` (docker exec без TTY, ненулевой код — результат, а не исключение) →
+  good/success или bad/error по `task='command:app:billing:close-day'`.
 
 ## Конфигурация бандлов 2.2 (2026-10-23 UTC)
 

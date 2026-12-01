@@ -41,10 +41,38 @@ final readonly class DockerClient
      */
     public function exec(string $service, array $command): string
     {
+        return $this->docker($this->execArguments($service, $command));
+    }
+
+    /**
+     * Unlike exec(), a non-zero exit of the command is a result, not an error.
+     *
+     * @param non-empty-string $service
+     * @param non-empty-list<string> $command
+     *
+     * @return int<0, 255> the command's exit code
+     */
+    public function execExitCode(string $service, array $command): int
+    {
+        $process = new Process(['docker', ...$this->execArguments($service, $command)]);
+        $exitCode = $process->run();
+        Assert::range($exitCode, 0, 255);
+
+        return $exitCode;
+    }
+
+    /**
+     * @param non-empty-string $service
+     * @param non-empty-list<string> $command
+     *
+     * @return non-empty-list<string>
+     */
+    private function execArguments(string $service, array $command): array
+    {
         $containers = $this->containers($service);
         Assert::count($containers, 1, sprintf('Compose service "%s" has %d containers, exec needs exactly one.', $service, \count($containers)));
 
-        return $this->docker(['exec', $containers[0], ...$command]);
+        return ['exec', $containers[0], ...$command];
     }
 
     /**

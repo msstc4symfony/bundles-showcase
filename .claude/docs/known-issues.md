@@ -678,3 +678,15 @@
   транзитивные `symfony/*` уехали бы на следующий минор; плагины и так ограничены `allow-plugins`.
   `bump-after-update` двигает нижние границы в composer.json — это ожидаемая часть коммита.
 - Образы Docker и actions — вручную: 2026-11-27 подняты `php:8.5.13-cli` и `composer:2.11.3`.
+
+## slo-bundle 1.5: консольная команда вне Messenger (2026-12-01 UTC)
+
+- `App\Console\CloseDayCommand` (`app:billing:close-day`, invokable, `--fail` → `Command::FAILURE`) с `#[Slo(…, deadline: '1m')]`
+  — точка `scheduled_task` с `task="command:app:billing:close-day"`. Измеряется только top-level запуск `bin/console` без
+  TTY на stdin: `docker exec` / `docker compose exec -T` — да, `docker compose exec` (по умолчанию с TTY) и `-it` — нет.
+- Новый `#[Slo]` у команды → `slo:generate --check` дрейфует (billing: правила, алерты, дашборды scheduled-tasks,
+  overview, coverage) — перегенерировать в том же коммите, что и атрибут.
+- Lock-и обновлены `composer:2.11.3` в Docker (`--no-install --no-scripts --ignore-platform-req='ext-*'`). Локальный
+  Composer 2.10 удаляет из lock поля `published-time` (их пишет 2.11) — lock обновлять образом 2.11, иначе шумный diff.
+- Репозиторий showcase вне песочницы Claude, запущенной из monitor-bundle: запись и docker — только без песочницы.
+

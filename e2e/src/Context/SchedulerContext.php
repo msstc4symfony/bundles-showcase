@@ -11,7 +11,8 @@ use Behat\Step\When;
 use Webmozart\Assert\Assert;
 
 /**
- * Switches billing's scheduled App\Scheduler\ReconcilePayments task to fail through its Redis key.
+ * Switches billing's scheduled App\Scheduler\ReconcilePayments task to fail through its Redis key, and runs billing's
+ * app:billing:close-day console command the way cron does.
  */
 final class SchedulerContext implements Context
 {
@@ -50,6 +51,33 @@ final class SchedulerContext implements Context
     {
         Assert::inArray($this->redis('del', self::FAIL_SWITCH), ['0', '1']);
         $this->switched = false;
+    }
+
+    /**
+     * docker exec without -t: standard input is not a terminal, so the run is measured like one from cron.
+     */
+    #[When('billing closes the day')]
+    public function billingClosesTheDay(): void
+    {
+        Assert::same($this->closeDay([]), 0, 'app:billing:close-day failed.');
+    }
+
+    #[When('billing fails to close the day')]
+    public function billingFailsToCloseTheDay(): void
+    {
+        Assert::same($this->closeDay(['--fail']), 1, 'app:billing:close-day --fail did not exit with Command::FAILURE.');
+    }
+
+    /**
+     * @param list<non-empty-string> $options
+     *
+     * @return int<0, 255>
+     */
+    private function closeDay(array $options): int
+    {
+        $this->docker ??= new DockerClient();
+
+        return $this->docker->execExitCode('billing-scheduler', ['php', 'bin/console', 'app:billing:close-day', ...$options]);
     }
 
     private function redis(string ...$arguments): string
