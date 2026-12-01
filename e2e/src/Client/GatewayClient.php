@@ -17,7 +17,7 @@ use Webmozart\Assert\Assert;
  *     currency?: non-empty-string,
  *     buyer?: array{email?: string, country?: string, vatNumber?: string, contactName?: array{family: string, given?: string}},
  *     items?: list<array{gtin?: string, isbn?: string, quantity: int}>,
- *     payment?: array{iban: string, bic?: string}|array{cardNumber: string},
+ *     payment?: array{iban: string, bic?: string}|array{cardNumber: string}|array{ruAccount: string, bik: string},
  * }
  */
 final readonly class GatewayClient

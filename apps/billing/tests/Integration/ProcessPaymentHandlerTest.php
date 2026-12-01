@@ -12,6 +12,8 @@ use App\Repository\PaymentRepository;
 use MSSTC4PHP\ValueObject\Doctrine\Orm\Embeddable\MoneyAmount;
 use MSSTC4PHP\ValueObject\Finance\Bic;
 use MSSTC4PHP\ValueObject\Finance\Iban;
+use MSSTC4PHP\ValueObject\Financial\Banking\Ru\AccountNumber;
+use MSSTC4PHP\ValueObject\Financial\Banking\Ru\Bik;
 use MSSTC4PHP\ValueObject\Financial\Reference\CreditorReference;
 use MSSTC4PHP\ValueObject\I18n\CurrencyCode;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -82,6 +84,41 @@ final class ProcessPaymentHandlerTest extends KernelTestCase
         self::assertInstanceOf(Payment::class, $payment);
         self::assertSame('411111******1111', $payment->maskedCard());
         self::assertNull($payment->iban());
+        self::assertEquals([new PaymentProcessed($orderId, true)], $this->replies());
+    }
+
+    public function testApprovesAndStoresRussianBankDetailsWithAValidKey(): void
+    {
+        $orderId = Uuid::v7()->toRfc4122();
+
+        $this->handler()(new ProcessPayment($orderId, 5000, ruAccount: AccountNumber::from('40702810138250123017'), bik: Bik::from('044525225')));
+
+        $payment = $this->payments()->findOneByOrderId($orderId);
+        self::assertInstanceOf(Payment::class, $payment);
+        self::assertSame('40702810138250123017', $payment->ruAccount()?->value);
+        self::assertSame('044525225', $payment->bik()?->value);
+        self::assertNull($payment->reference());
+        self::assertEquals([new PaymentProcessed($orderId, true)], $this->replies());
+    }
+
+    public function testDeclinesRussianBankDetailsWithAWrongKey(): void
+    {
+        $orderId = Uuid::v7()->toRfc4122();
+
+        $this->handler()(new ProcessPayment($orderId, 5000, ruAccount: AccountNumber::from('40702810238250123017'), bik: Bik::from('044525225')));
+
+        $payment = $this->payments()->findOneByOrderId($orderId);
+        self::assertInstanceOf(Payment::class, $payment);
+        self::assertFalse($payment->isApproved());
+        self::assertEquals([new PaymentProcessed($orderId, false)], $this->replies());
+    }
+
+    public function testApprovesATreasuryAccountWhoseKeyIsOutsideTheScheme(): void
+    {
+        $orderId = Uuid::v7()->toRfc4122();
+
+        $this->handler()(new ProcessPayment($orderId, 5000, ruAccount: AccountNumber::from('03100643000000017300'), bik: Bik::from('044525225')));
+
         self::assertEquals([new PaymentProcessed($orderId, true)], $this->replies());
     }
 

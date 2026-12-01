@@ -56,7 +56,7 @@ final class ShowOrderControllerTest extends WebTestCase
                 'currency' => 'JPY',
                 'buyer' => ['email' => null, 'country' => 'DE', 'vatNumber' => null, 'contactName' => null],
                 'items' => [['gtin' => null, 'isbn' => '0306406152', 'quantity' => 3]],
-                'payment' => ['method' => 'card', 'maskedIban' => null, 'bic' => null, 'maskedCard' => '555555******4444', 'reference' => null],
+                'payment' => ['method' => 'card', 'maskedIban' => null, 'bic' => null, 'maskedRuAccount' => null, 'bik' => null, 'maskedCard' => '555555******4444', 'reference' => null],
             ],
             json_decode($content, true, flags: JSON_THROW_ON_ERROR),
         );

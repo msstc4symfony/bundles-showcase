@@ -13,6 +13,8 @@ use MSSTC4PHP\ValueObject\Doctrine\Orm\Embeddable\MoneyAmount;
 use MSSTC4PHP\ValueObject\Doctrine\Shared\Money\MoneyMappingException;
 use MSSTC4PHP\ValueObject\Finance\Bic;
 use MSSTC4PHP\ValueObject\Finance\Iban;
+use MSSTC4PHP\ValueObject\Financial\Banking\Ru\AccountNumber;
+use MSSTC4PHP\ValueObject\Financial\Banking\Ru\Bik;
 use MSSTC4PHP\ValueObject\Financial\Card\PaymentCardNumber;
 use MSSTC4PHP\ValueObject\Financial\Reference\CreditorReference;
 use MSSTC4PHP\ValueObject\Gs1\Key\Gtin;
@@ -79,6 +81,19 @@ final class OrderTest extends TestCase
         self::assertInstanceOf(PaymentInstrument::class, $payment);
         self::assertSame('bank_account', $payment->method());
         self::assertSame('DE89370400440532013000', $payment->iban?->value);
+        self::assertNull($payment->maskedCard);
+    }
+
+    public function testRussianBankDetailsAreAnInstrumentWithAMaskedAccount(): void
+    {
+        $order = new Order(100, payment: PaymentInstrument::ruBankAccount(AccountNumber::from('40702810138250123017'), Bik::from('044525225')));
+
+        $payment = $order->payment();
+        self::assertInstanceOf(PaymentInstrument::class, $payment);
+        self::assertSame('ru_bank_account', $payment->method());
+        self::assertSame('40**************3017', $payment->maskedRuAccount());
+        self::assertSame('044525225', $payment->bik?->value);
+        self::assertNull($payment->iban);
         self::assertNull($payment->maskedCard);
     }
 

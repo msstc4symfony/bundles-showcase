@@ -36,10 +36,12 @@ final readonly class ProcessPaymentHandler
             $payment = new Payment(
                 $message->orderId,
                 $message->money(),
-                $this->policy->approves($message->amount),
+                $this->policy->approves($message->amount, $message->ruAccount, $message->bik),
                 $message->iban,
                 $message->bic,
                 $message->maskedCard,
+                $message->ruAccount,
+                $message->bik,
             );
             $this->entityManager->persist($payment);
             $this->entityManager->flush();

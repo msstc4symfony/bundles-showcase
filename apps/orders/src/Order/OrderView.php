@@ -11,11 +11,11 @@ use App\Entity\PaymentInstrument;
 use MSSTC4PHP\ValueObject\Documents\Name\GB\PersonName;
 
 /**
- * The order as the API shows it: value objects in their canonical string form, a card and an IBAN only masked.
+ * The order as the API shows it: value objects in their canonical string form, a card, an IBAN and a Russian account only masked.
  *
  * @phpstan-type BuyerShape array{email: string|null, country: string|null, vatNumber: string|null, contactName: array{family: string, given: string|null, latin: string}|null}
  * @phpstan-type ItemShape array{gtin: string|null, isbn: string|null, quantity: int}
- * @phpstan-type PaymentShape array{method: 'bank_account'|'card', maskedIban: string|null, bic: string|null, maskedCard: string|null, reference: string|null}
+ * @phpstan-type PaymentShape array{method: 'bank_account'|'ru_bank_account'|'card', maskedIban: string|null, bic: string|null, maskedRuAccount: string|null, bik: string|null, maskedCard: string|null, reference: string|null}
  */
 final readonly class OrderView
 {
@@ -109,6 +109,8 @@ final readonly class OrderView
             'method' => $payment->method(),
             'maskedIban' => $payment->maskedIban(),
             'bic' => $payment->bic?->value,
+            'maskedRuAccount' => $payment->maskedRuAccount(),
+            'bik' => $payment->bik?->value,
             'maskedCard' => $payment->maskedCard,
             'reference' => $reference,
         ];

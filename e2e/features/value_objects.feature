@@ -36,3 +36,28 @@ Feature: Value objects
     And the order shows the card as "411111******1111"
     And the order becomes "paid" within 15 seconds
     And looking the order up does not show "4111111111111111"
+
+  Scenario: Russian bank details with a valid control key are paid and the account is shown masked
+    When I create an order for 5000 paid by Russian account "40702810138250123017" with BIK "044525225"
+    Then the response status is 201
+    And the response does not contain "40702810138250123017"
+    And the order shows the Russian account as "40**************3017" with BIK "044525225"
+    And the order becomes "paid" within 15 seconds
+    And looking the order up does not show "40702810138250123017"
+
+  Scenario: Russian bank details with a wrong control key are declined
+    When I create an order for 5000 paid by Russian account "40702810238250123017" with BIK "044525225"
+    Then the response status is 201
+    And the order becomes "declined" within 15 seconds
+    And looking the order up does not show "40702810238250123017"
+
+  Scenario: A treasury account is not declined for its control key
+    When I create an order for 5000 paid by Russian account "03100643000000017300" with BIK "044525225"
+    Then the response status is 201
+    And the order becomes "paid" within 15 seconds
+
+  Scenario: An invalid Russian account number is rejected without being echoed
+    When I create an order for 5000 paid by Russian account "4070281013825012301" with BIK "044525225"
+    Then the response status is 422
+    And the violation is on "payment.ruAccount"
+    And the response does not contain "4070281013825012301"

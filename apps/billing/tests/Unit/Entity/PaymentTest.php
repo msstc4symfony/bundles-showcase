@@ -8,6 +8,8 @@ use App\Entity\Payment;
 use InvalidArgumentException;
 use MSSTC4PHP\ValueObject\Doctrine\Orm\Embeddable\MoneyAmount;
 use MSSTC4PHP\ValueObject\Finance\Iban;
+use MSSTC4PHP\ValueObject\Financial\Banking\Ru\AccountNumber;
+use MSSTC4PHP\ValueObject\Financial\Banking\Ru\Bik;
 use MSSTC4PHP\ValueObject\Financial\Reference\CreditorReference;
 use MSSTC4PHP\ValueObject\I18n\CurrencyCode;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -57,5 +59,35 @@ final class PaymentTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
 
         new Payment('order-1', new MoneyAmount(100, CurrencyCode::EUR), true);
+    }
+
+    public function testARussianBankPaymentKeepsBothPartsAndHasNoReference(): void
+    {
+        $payment = new Payment(self::ORDER_ID, new MoneyAmount(100, CurrencyCode::RUB), true, ruAccount: AccountNumber::from('40702810138250123017'), bik: Bik::from('044525225'));
+
+        self::assertSame('40702810138250123017', $payment->ruAccount()?->value);
+        self::assertSame('044525225', $payment->bik()?->value);
+        self::assertNull($payment->reference());
+    }
+
+    public function testRefusesARussianAccountWithoutItsBik(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new Payment(self::ORDER_ID, new MoneyAmount(100, CurrencyCode::RUB), true, ruAccount: AccountNumber::from('40702810138250123017'));
+    }
+
+    public function testRefusesARussianAccountAndACardTogether(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new Payment(self::ORDER_ID, new MoneyAmount(100, CurrencyCode::RUB), true, maskedCard: '411111******1111', ruAccount: AccountNumber::from('40702810138250123017'), bik: Bik::from('044525225'));
+    }
+
+    public function testRefusesAnIbanWithABik(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new Payment(self::ORDER_ID, new MoneyAmount(100, CurrencyCode::EUR), true, Iban::from('DE89370400440532013000'), bik: Bik::from('044525225'));
     }
 }

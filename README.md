@@ -140,7 +140,10 @@ curl -s localhost:8080/orders/by-vat/DE123456789
 The answer shows every value in its canonical form (`"vatNumber": "DE123456789"`, `"isbn": "9780306406157"`, the
 contact name with its ICAO Latin form `OBRIEN<<SIAN`), except the IBAN and the card, which it shows masked
 (`"maskedIban": "******************3000"`, `"maskedCard": "411111******1111"`). `payment` is either a bank account
-(`iban`, optional `bic`) or `{"cardNumber": "4111 1111 1111 1111"}`; an item has exactly one of `gtin` and `isbn`.
+(`iban`, optional `bic`), Russian bank details `{"ruAccount": "40702810138250123017", "bik": "044525225"}` or
+`{"cardNumber": "4111 1111 1111 1111"}`: exactly one of the three shapes. A Russian account shows as `maskedRuAccount`
+(`"40**************3017"`) next to its `bik`, a public bank code; the clear account is never in an answer.
+An item has exactly one of `gtin` and `isbn`.
 A VAT number is public, so the lookup by it answers with a reduced view of each order (`id`, `status`, `amount`,
 `currency`, `createdAt`): nothing about the buyer's person, bank or items. Those ids then open `GET /orders/{id}`,
 which has no authentication in this stand either, so it leaves the buyer's e-mail and name out too (`null`); only the
@@ -156,6 +159,7 @@ which has no authentication in this stand either, so it leaves the buyer's e-mai
 | [vo-gs1](https://github.com/msstc4php/vo-gs1) (+ `-doctrine`) | `Key\Gtin`, type `gs1_gtin` | orders: `order_items.gtin` |
 | [vo-identifiers](https://github.com/msstc4php/vo-identifiers) (+ `-doctrine`) | `Publication\Isbn`, type `id_isbn` | orders: `order_items.isbn` |
 | [vo-finance](https://github.com/msstc4php/vo-finance) (+ `-doctrine`) | `Card\PaymentCardNumber` (input only, `masked()`), `Reference\CreditorReference`, type `fin_creditor_reference` | orders: card input; billing issues an ISO 11649 reference for an approved bank-account payment, both apps store it |
+| [vo-finance](https://github.com/msstc4php/vo-finance) 1.3 (+ `-doctrine` 1.1) | `Banking\Ru\AccountNumber` (`masked()`, `hasValidKeyFor(Bik)`), `Banking\Ru\Bik`, types `fin_ru_account_number`, `fin_ru_bik` | orders: Russian bank details input, columns `payment_ru_account` / `payment_bik`, masked in answers; billing: control-key check, columns `ru_account` / `bik` |
 
 The four mechanisms of vo-base-bundle in use:
 
@@ -167,13 +171,22 @@ The four mechanisms of vo-base-bundle in use:
 - **Doctrine types.** The bundle registers the types of every installed `-doctrine` package; the entities map their
   columns with them, items are their own entity (`order_items`). Migrations `Version20261201060000` in orders and
   billing.
-- **Messenger.** `ProcessPayment` carries `CurrencyCode`, `Iban`, `Bic` and the masked card, `PaymentProcessed` the
+- **Messenger.** `ProcessPayment` carries `CurrencyCode`, `Iban`, `Bic`, the masked card and the Russian `AccountNumber` with its `Bik`, `PaymentProcessed` the
   `CreditorReference`; the `symfony_serializer` transport writes their canonical strings and the bundle's normalizer
   rebuilds them on the other side. A message without the new fields still decodes (EUR, no instrument).
 - **Route arguments.** `GET /orders/by-vat/{vatNumber}` in orders takes an `EU\VatNumber` argument; the bundle's
   resolver builds it from the path, an invalid one is a 404 that does not quote it. The gateway forwards the segment
   as given when it has the shape of a VAT number (two letters, then letters, digits, spaces, `.` or `-`), so a dot
   segment never reaches orders as another path.
+
+Russian bank details and the decline rule. The library only reports the control key of Order 515
+(`hasValidKeyFor(Bik): ?bool`, never enforced); declining on it is this showcase's own business rule in billing's
+`DeclinePolicy`: a payment whose key is `false` is declined (`declined`, no matter the amount), one whose key is `true`
+or `null` (an account outside the scheme, such as a treasury account starting with 0) is approved by the amount limit
+alone. orders stores the account and the BIK (`fin_ru_account_number`, `fin_ru_bik`) and sends both in `ProcessPayment`,
+as it does the IBAN; the account is never in an answer, the Elasticsearch document, a log or Redis (the gateway keeps
+only the HMAC fingerprint of the request and the masked answer). The wrong-key example `40702810238250123017` against
+BIK `044525225` differs from the valid `40702810138250123017` in the key digit.
 
 A card number is only ever an `Input` field: the order, the database, the AMQP message, billing, the Elasticsearch
 document and every answer hold `masked()` (`411111******1111`). The gateway's idempotency store keeps the request only
@@ -186,7 +199,7 @@ The Elasticsearch document adds the canonical
 `currency`, `buyerCountry`, `buyerVatNumber`, `items` (nested) and `paymentMethod`; the buyer's e-mail, name and IBAN
 stay out of the index. An `orders` index created before this mapping maps the new fields dynamically (`items` as an
 object, not nested) until `make down`. vo-base and vo-finance need `ext-bcmath`, which the image now installs.
-`make demo-traffic` sends the blocks with every third order (a bank account and a card in turn) and an invalid VAT
+`make demo-traffic` sends the blocks with every third order (a bank account, a card and Russian bank details in turn, every other Russian account with a wrong key) and an invalid VAT
 number with every eleventh, and replays a key only with its first body; e2e `value_objects.feature` covers the round
 trip.
 

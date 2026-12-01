@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace DoctrineMigrations;
+
+use Doctrine\DBAL\Schema\Schema;
+use Doctrine\Migrations\AbstractMigration;
+
+final class Version20261201120000 extends AbstractMigration
+{
+    public function getDescription(): string
+    {
+        return 'Russian bank details of the payment: account number and BIK';
+    }
+
+    public function up(Schema $schema): void
+    {
+        $this->addSql('ALTER TABLE payment ADD ru_account VARCHAR(20) DEFAULT NULL');
+        $this->addSql('ALTER TABLE payment ADD bik VARCHAR(9) DEFAULT NULL');
+    }
+
+    public function down(Schema $schema): void
+    {
+        $this->addSql('ALTER TABLE payment DROP ru_account, DROP bik');
+    }
+}

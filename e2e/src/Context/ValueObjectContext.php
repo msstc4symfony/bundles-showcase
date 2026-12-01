@@ -70,6 +70,12 @@ final class ValueObjectContext implements Context
         $this->create($amount, ['payment' => ['cardNumber' => $cardNumber]]);
     }
 
+    #[When('I create an order for :amount paid by Russian account :account with BIK :bik')]
+    public function iCreateAnOrderPaidByRussianAccount(int $amount, string $account, string $bik): void
+    {
+        $this->create($amount, ['currency' => 'RUB', 'payment' => ['ruAccount' => $account, 'bik' => $bik]]);
+    }
+
     #[When('I look up the orders of that VAT number')]
     public function iLookUpTheOrdersOfThatVatNumber(): void
     {
@@ -116,7 +122,7 @@ final class ValueObjectContext implements Context
             ['gtin' => '4006381333931', 'isbn' => null, 'quantity' => 2],
             ['gtin' => null, 'isbn' => '9780306406157', 'quantity' => 1],
         ]);
-        Assert::same($body['payment'] ?? null, ['method' => 'bank_account', 'maskedIban' => self::MASKED_IBAN, 'bic' => 'COBADEFFXXX', 'maskedCard' => null, 'reference' => null]);
+        Assert::same($body['payment'] ?? null, ['method' => 'bank_account', 'maskedIban' => self::MASKED_IBAN, 'bic' => 'COBADEFFXXX', 'maskedRuAccount' => null, 'bik' => null, 'maskedCard' => null, 'reference' => null]);
     }
 
     /**
@@ -138,6 +144,16 @@ final class ValueObjectContext implements Context
         Assert::isArray($payment);
         Assert::same($payment['method'] ?? null, 'card');
         Assert::same($payment['maskedCard'] ?? null, $masked);
+    }
+
+    #[Then('the order shows the Russian account as :masked with BIK :bik')]
+    public function theOrderShowsTheRussianAccountAs(string $masked, string $bik): void
+    {
+        $payment = $this->order()->body['payment'] ?? null;
+        Assert::isArray($payment);
+        Assert::same($payment['method'] ?? null, 'ru_bank_account');
+        Assert::same($payment['maskedRuAccount'] ?? null, $masked);
+        Assert::same($payment['bik'] ?? null, $bik);
     }
 
     #[Then('looking the order up does not show :text')]

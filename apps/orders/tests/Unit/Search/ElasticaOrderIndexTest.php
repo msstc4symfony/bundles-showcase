@@ -19,6 +19,8 @@ use LogicException;
 use MSSTC4PHP\ValueObject\Documents\Name\GB\FamilyName;
 use MSSTC4PHP\ValueObject\Documents\Name\GB\GivenName;
 use MSSTC4PHP\ValueObject\Documents\Name\GB\PersonName;
+use MSSTC4PHP\ValueObject\Financial\Banking\Ru\AccountNumber;
+use MSSTC4PHP\ValueObject\Financial\Banking\Ru\Bik;
 use MSSTC4PHP\ValueObject\Financial\Card\PaymentCardNumber;
 use MSSTC4PHP\ValueObject\Gs1\Key\Gtin;
 use MSSTC4PHP\ValueObject\I18n\CountryCode;
@@ -91,6 +93,16 @@ final class ElasticaOrderIndexTest extends TestCase
         self::assertStringNotContainsString('4111111111111111', $encoded);
         self::assertStringNotContainsString('buyer@example.com', $encoded);
         self::assertStringNotContainsString('Smith', $encoded);
+    }
+
+    public function testTheRussianAccountNeverReachesTheIndex(): void
+    {
+        $order = new Order(5000, CurrencyCode::RUB, payment: PaymentInstrument::ruBankAccount(AccountNumber::from('40702810138250123017'), Bik::from('044525225')));
+
+        $document = ElasticaOrderIndex::document($order);
+
+        self::assertSame('ru_bank_account', $document['paymentMethod']);
+        self::assertStringNotContainsString('40702810138250123017', json_encode($document, JSON_THROW_ON_ERROR));
     }
 
     public function testASuccessfulIndexingSucceedsTheOperation(): void

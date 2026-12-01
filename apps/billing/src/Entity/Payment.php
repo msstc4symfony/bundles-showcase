@@ -14,8 +14,12 @@ use MSSTC4PHP\ValueObject\Doctrine\Orm\Embeddable\MoneyAmount;
 use MSSTC4PHP\ValueObject\Doctrine\Orm\IbanType;
 use MSSTC4PHP\ValueObject\Finance\Bic;
 use MSSTC4PHP\ValueObject\Finance\Iban;
+use MSSTC4PHP\ValueObject\Financial\Banking\Ru\AccountNumber;
+use MSSTC4PHP\ValueObject\Financial\Banking\Ru\Bik;
 use MSSTC4PHP\ValueObject\Financial\Card\PaymentCardNumber;
 use MSSTC4PHP\ValueObject\Financial\Doctrine\Orm\CreditorReferenceType;
+use MSSTC4PHP\ValueObject\Financial\Doctrine\Orm\RuAccountNumberType;
+use MSSTC4PHP\ValueObject\Financial\Doctrine\Orm\RuBikType;
 use MSSTC4PHP\ValueObject\Financial\Reference\CreditorReference;
 use Symfony\Component\Uid\Uuid;
 
@@ -53,13 +57,25 @@ final readonly class Payment
         private ?Bic $bic = null,
         #[ORM\Column(length: PaymentCardNumber::MAX_LENGTH, nullable: true)]
         private ?string $maskedCard = null,
+        #[ORM\Column(type: RuAccountNumberType::NAME, nullable: true)]
+        private ?AccountNumber $ruAccount = null,
+        #[ORM\Column(type: RuBikType::NAME, nullable: true)]
+        private ?Bik $bik = null,
     ) {
         if (!Uuid::isValid($orderId)) {
             throw new InvalidArgumentException('The order id must be a UUID.');
         }
 
-        if ($iban instanceof Iban && $maskedCard !== null) {
-            throw new InvalidArgumentException('A payment is by bank account or by card, not both.');
+        if (\count(array_filter([$iban instanceof Iban, $maskedCard !== null, $ruAccount instanceof AccountNumber])) > 1) {
+            throw new InvalidArgumentException('A payment is by bank account, by Russian bank details or by card, not several.');
+        }
+
+        if ($ruAccount instanceof AccountNumber !== $bik instanceof Bik) {
+            throw new InvalidArgumentException('Russian bank details are an account number with its BIK.');
+        }
+
+        if ($iban instanceof Iban && $bik instanceof Bik) {
+            throw new InvalidArgumentException('A BIK belongs to a Russian account number.');
         }
 
         if ($maskedCard !== null && preg_match(self::MASKED_CARD, $maskedCard) !== 1) {
@@ -91,6 +107,16 @@ final readonly class Payment
     public function bic(): ?Bic
     {
         return $this->bic;
+    }
+
+    public function ruAccount(): ?AccountNumber
+    {
+        return $this->ruAccount;
+    }
+
+    public function bik(): ?Bik
+    {
+        return $this->bik;
     }
 
     public function maskedCard(): ?string

@@ -53,6 +53,20 @@
 - Порог отказа billing (`BILLING_DECLINE_ABOVE`) — в minor units валюты заказа.
 - Выкатка: сначала billing, потом orders (старый billing проигнорирует `currency` и запишет PLN как EUR).
 
+## Российские реквизиты (ru-bank)
+
+- Третья форма `payment`: `{ruAccount, bik}` (vo-finance 1.3 `Banking\Ru\AccountNumber`/`Bik`, типы vo-finance-doctrine 1.1
+  `fin_ru_account_number`/`fin_ru_bik`). `PaymentInput::hasOneInstrument()` — ровно одна из трёх форм, `bik` без `ruAccount` и
+  наоборот — `payment.oneInstrument`.
+- В ответах `maskedRuAccount` (`AccountNumber::masked()`) + `bik` (публичный); в ES-документ не попадает ни счёт, ни БИК.
+  Счёт целиком — в БД orders/billing и в `ProcessPayment` (как IBAN): billing сверяет ключ.
+- `hasValidKeyFor()` только сообщает; решение отказывать при `false` — бизнес-правило showcase (`DeclinePolicy`), при `true`/`null`
+  (казначейский счёт, первая цифра 0, или буква в 6-й позиции) решает только лимит суммы.
+- Примеры из тестов vo-finance: `40702810138250123017`+`044525225` — ключ верный, `40702810238250123017` — неверный,
+  `03100643000000017300` — казначейский (`null`).
+- Колонки: orders `payment_ru_account VARCHAR(20)`, `payment_bik VARCHAR(9)`; billing `ru_account`, `bik` (миграции `Version20261201120000`).
+- Выкатка: billing раньше orders; старый billing игнорирует новые поля и одобрил бы неверный ключ.
+
 ## Тесты без Postgres
 
 Интеграционные тесты orders/billing, которым нужна БД, локально можно прогнать на SQLite:

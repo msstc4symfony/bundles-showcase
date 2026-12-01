@@ -50,10 +50,10 @@ final readonly class ElasticaOrderIndex implements OrderIndex
     }
 
     /**
-     * Value objects in their canonical form. Personal data (e-mail, contact name) and the IBAN stay out of the index;
+     * Value objects in their canonical form. Personal data (e-mail, contact name), the IBAN and the Russian account stay out of the index;
      * a card is only ever masked.
      *
-     * @return array{id: string, status: string, amount: int, currency: string, createdAt: string, buyerCountry: string|null, buyerVatNumber: string|null, items: list<array{gtin: string|null, isbn: string|null, quantity: int}>, paymentMethod: 'bank_account'|'card'|null, maskedCard: string|null}
+     * @return array{id: string, status: string, amount: int, currency: string, createdAt: string, buyerCountry: string|null, buyerVatNumber: string|null, items: list<array{gtin: string|null, isbn: string|null, quantity: int}>, paymentMethod: 'bank_account'|'ru_bank_account'|'card'|null, maskedCard: string|null}
      */
     public static function document(Order $order): array
     {
