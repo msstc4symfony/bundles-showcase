@@ -46,6 +46,18 @@ final class OrdersClientTest extends TestCase
         self::assertContains('Accept: application/json', $upstream->getRequestOptions()['headers']);
     }
 
+    public function testByVatNumberSendsTheValueAsOnePathSegment(): void
+    {
+        $upstream = new MockResponse('{"vatNumber":"DE123456789","orders":[]}');
+        $client = new OrdersClient(new MockHttpClient($upstream, 'http://orders.test'));
+
+        $response = $client->byVatNumber('DE 123/456');
+
+        self::assertSame(200, $response->status);
+        self::assertSame('GET', $upstream->getRequestMethod());
+        self::assertSame('http://orders.test/orders/by-vat/DE%20123%2F456', $upstream->getRequestUrl());
+    }
+
     public function testAnUnreachableUpstreamIsUnavailable(): void
     {
         $client = new OrdersClient(new MockHttpClient(static fn (): never => throw new TransportException('Connection refused'), 'http://orders.test'));

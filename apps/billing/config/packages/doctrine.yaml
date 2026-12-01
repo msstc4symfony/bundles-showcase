@@ -20,6 +20,13 @@ doctrine:
                 dir: '%kernel.project_dir%/src/Entity'
                 prefix: 'App\Entity'
                 alias: App
+            # The money embeddables of vo-base-doctrine (MoneyAmount); the bundle registers its types, not mappings.
+            VoBaseMoney:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/vendor/msstc4php/vo-base-doctrine/src/Orm/Embeddable'
+                prefix: 'MSSTC4PHP\ValueObject\Doctrine\Orm\Embeddable'
+                alias: VoBaseMoney
 
 when@test:
     doctrine:

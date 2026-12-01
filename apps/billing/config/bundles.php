@@ -17,4 +17,5 @@ return [
     Msstc4Symfony\TracingBridgeProfiling\TracingBridgeProfilingBundle::class => ['all' => true],
     Msstc4Symfony\TracingBridgeOtlp\TracingBridgeOtlpBundle::class => ['all' => true],
     Msstc4Symfony\SloBundle\SloBundle::class => ['all' => true],
+    MSSTC4PHP\ValueObject\Bundle\Msstc4phpVoBaseBundle::class => ['all' => true],
 ];

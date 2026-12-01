@@ -24,4 +24,5 @@ return [
     Msstc4Symfony\SloBundle\SloBundle::class => ['all' => true],
     Msstc4Symfony\SloBridgeLogic\SloBridgeLogicBundle::class => ['all' => true],
     Msstc4Symfony\SloBridgeProfiling\SloBridgeProfilingBundle::class => ['all' => true],
+    MSSTC4PHP\ValueObject\Bundle\Msstc4phpVoBaseBundle::class => ['all' => true],
 ];

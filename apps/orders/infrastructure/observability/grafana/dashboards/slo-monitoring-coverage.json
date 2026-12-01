@@ -16,7 +16,7 @@
             },
             "id": 1,
             "options": {
-                "content": "| Kind | SLO coverage | Measured by a metric |\n| --- | --- | --- |\n| http_route | 100% | 42.86% |\n| messenger_handler | 100% | 25% |\n| logic_action | 100% | 100% |\n| operation | 100% | 0% |\n| scheduled_task | 100% | 100% |\n\nGenerated from the compiled SLO catalog; it changes only when slo:generate is run.\n",
+                "content": "| Kind | SLO coverage | Measured by a metric |\n| --- | --- | --- |\n| http_route | 100% | 50% |\n| messenger_handler | 100% | 25% |\n| logic_action | 100% | 100% |\n| operation | 100% | 0% |\n| scheduled_task | 100% | 100% |\n\nGenerated from the compiled SLO catalog; it changes only when slo:generate is run.\n",
                 "mode": "markdown"
             },
             "title": "Coverage by kind",
@@ -24,14 +24,14 @@
         },
         {
             "gridPos": {
-                "h": 16,
+                "h": 17,
                 "w": 24,
                 "x": 0,
                 "y": 8
             },
             "id": 2,
             "options": {
-                "content": "| Point | Kind | Status | SLOs | Note |\n| --- | --- | --- | --- | --- |\n| healthcheck-liveliness | http_route | ignored | - | system route |\n| healthcheck-ping | http_route | ignored | - | system route |\n| healthcheck-readiness | http_route | ignored | - | system route |\n| metrics-get | http_route | ignored | - | system route |\n| orders_create | http_route | ignored | - | Measured by the orders.create_order Action SLO |\n| orders_redirect_probe | http_route | ignored | - | e2e probe, not a user path |\n| orders_show | http_route | ignored | - | Read path; the showcase declares SLOs on writes |\n| App\\MessageHandler\\PaymentProcessedHandler::__invoke | messenger_handler | ignored | - | Status projection of billing.process_payment |\n| Symfony\\Component\\Console\\Messenger\\RunCommandMessageHandler::__invoke | messenger_handler | unsupported | - | sync handling is not measured |\n| Symfony\\Component\\HttpClient\\Messenger\\PingWebhookMessageHandler::__invoke | messenger_handler | unsupported | - | sync handling is not measured |\n| Symfony\\Component\\Messenger\\Handler\\RedispatchMessageHandler::__invoke | messenger_handler | unsupported | - | sync handling is not measured |\n| App\\Application\\Order\\Create\\Action | logic_action | monitored | orders.create_order | - |\n| orders.search_index | operation | monitored | orders.search_index | - |\n",
+                "content": "| Point | Kind | Status | SLOs | Note |\n| --- | --- | --- | --- | --- |\n| healthcheck-liveliness | http_route | ignored | - | system route |\n| healthcheck-ping | http_route | ignored | - | system route |\n| healthcheck-readiness | http_route | ignored | - | system route |\n| metrics-get | http_route | ignored | - | system route |\n| orders_by_vat_number | http_route | ignored | - | Read path; the showcase declares SLOs on writes |\n| orders_create | http_route | ignored | - | Measured by the orders.create_order Action SLO |\n| orders_redirect_probe | http_route | ignored | - | e2e probe, not a user path |\n| orders_show | http_route | ignored | - | Read path; the showcase declares SLOs on writes |\n| App\\MessageHandler\\PaymentProcessedHandler::__invoke | messenger_handler | ignored | - | Status projection of billing.process_payment |\n| Symfony\\Component\\Console\\Messenger\\RunCommandMessageHandler::__invoke | messenger_handler | unsupported | - | sync handling is not measured |\n| Symfony\\Component\\HttpClient\\Messenger\\PingWebhookMessageHandler::__invoke | messenger_handler | unsupported | - | sync handling is not measured |\n| Symfony\\Component\\Messenger\\Handler\\RedispatchMessageHandler::__invoke | messenger_handler | unsupported | - | sync handling is not measured |\n| App\\Application\\Order\\Create\\Action | logic_action | monitored | orders.create_order | - |\n| orders.search_index | operation | monitored | orders.search_index | - |\n",
                 "mode": "markdown"
             },
             "title": "Points",

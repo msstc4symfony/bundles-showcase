@@ -29,7 +29,7 @@ final readonly class PaymentProcessedHandler
             throw new OrderNotVisibleYet($message->orderId);
         }
 
-        $order->applyPayment($message->approved);
+        $order->applyPayment($message->approved, $message->reference);
         $this->entityManager->flush();
     }
 }

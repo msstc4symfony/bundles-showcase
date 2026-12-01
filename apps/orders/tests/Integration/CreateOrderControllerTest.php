@@ -6,8 +6,13 @@ namespace App\Tests\Integration;
 
 use App\Message\ProcessPayment;
 use App\Tests\Support\RecordingOrderIndex;
+use MSSTC4PHP\ValueObject\Finance\Bic;
+use MSSTC4PHP\ValueObject\Finance\Iban;
+use MSSTC4PHP\ValueObject\I18n\CurrencyCode;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 
 final class CreateOrderControllerTest extends WebTestCase
@@ -30,6 +35,135 @@ final class CreateOrderControllerTest extends WebTestCase
         self::assertCount(1, $sent);
         self::assertEquals(new ProcessPayment($body['id'], 5000), $sent[0]->getMessage());
         self::assertSame([$body['id']], $this->searchIndex()->added);
+    }
+
+    public function testCreatesAnOrderWithBuyerItemsAndABankAccount(): void
+    {
+        $client = self::createClient();
+        $client->jsonRequest('POST', '/orders', [
+            'amount' => 1999,
+            'currency' => 'PLN',
+            'buyer' => [
+                'email' => 'buyer@example.com',
+                'country' => 'PL',
+                'vatNumber' => 'pl 123-456-78-90',
+                'contactName' => ['family' => "O'Brien", 'given' => 'Siân'],
+            ],
+            'items' => [['gtin' => '4006381333931', 'quantity' => 2], ['isbn' => '978-0-306-40615-7', 'quantity' => 1]],
+            'payment' => ['iban' => 'DE89 3704 0044 0532 0130 00', 'bic' => 'COBADEFFXXX'],
+        ]);
+
+        self::assertResponseStatusCodeSame(201);
+        $body = json_decode((string) $client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($body);
+        self::assertIsString($body['id'] ?? null);
+        self::assertSame([
+            'id' => $body['id'],
+            'status' => 'pending',
+            'amount' => 1999,
+            'currency' => 'PLN',
+            'buyer' => [
+                'email' => 'buyer@example.com',
+                'country' => 'PL',
+                'vatNumber' => 'PL1234567890',
+                'contactName' => ['family' => "O'Brien", 'given' => 'Siân', 'latin' => 'OBRIEN<<SIAN'],
+            ],
+            'items' => [
+                ['gtin' => '4006381333931', 'isbn' => null, 'quantity' => 2],
+                ['gtin' => null, 'isbn' => '9780306406157', 'quantity' => 1],
+            ],
+            'payment' => ['method' => 'bank_account', 'iban' => 'DE89370400440532013000', 'bic' => 'COBADEFFXXX', 'maskedCard' => null, 'reference' => null],
+        ], $body);
+
+        $sent = $this->sentPayments();
+        self::assertCount(1, $sent);
+        self::assertEquals(
+            new ProcessPayment($body['id'], 1999, CurrencyCode::PLN, Iban::from('DE89370400440532013000'), Bic::from('COBADEFFXXX')),
+            $sent[0],
+        );
+    }
+
+    public function testACardNumberIsOnlyKeptMasked(): void
+    {
+        $client = self::createClient();
+        $client->jsonRequest('POST', '/orders', ['amount' => 5000, 'payment' => ['cardNumber' => '4111 1111 1111 1111']]);
+
+        self::assertResponseStatusCodeSame(201);
+        $content = (string) $client->getResponse()->getContent();
+        self::assertStringNotContainsString('4111111111111111', $content);
+        self::assertStringNotContainsString('4111 1111 1111 1111', $content);
+        $body = json_decode($content, true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($body);
+        self::assertSame(['method' => 'card', 'iban' => null, 'bic' => null, 'maskedCard' => '411111******1111', 'reference' => null], $body['payment'] ?? null);
+
+        $sent = $this->sentPayments();
+        self::assertCount(1, $sent);
+        self::assertInstanceOf(ProcessPayment::class, $sent[0]);
+        self::assertSame('411111******1111', $sent[0]->maskedCard);
+    }
+
+    /**
+     * The value is in the payload; neither it nor any part of it may come back.
+     *
+     * @param array<string, mixed> $payload
+     */
+    #[DataProvider('invalidValueObjects')]
+    public function testAnInvalidValueObjectIsUnprocessableWithoutEchoingIt(array $payload, string $propertyPath, string $secret): void
+    {
+        $client = self::createClient();
+        $client->jsonRequest('POST', '/orders', ['amount' => 5000] + $payload);
+
+        self::assertResponseStatusCodeSame(422);
+        $content = (string) $client->getResponse()->getContent();
+        self::assertStringNotContainsString($secret, $content);
+        $body = json_decode($content, true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($body);
+        self::assertIsArray($body['violations'] ?? null);
+        self::assertContains($propertyPath, array_column($body['violations'], 'propertyPath'));
+        self::assertSame([], $this->sentPayments());
+        self::assertSame([], $this->searchIndex()->added);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, string, string}>
+     */
+    public static function invalidValueObjects(): iterable
+    {
+        yield 'VAT number' => [['buyer' => ['vatNumber' => 'DE12345']], 'buyer.vatNumber', 'DE12345'];
+        yield 'e-mail' => [['buyer' => ['email' => 'not-an-address']], 'buyer.email', 'not-an-address'];
+        yield 'country' => [['buyer' => ['country' => 'QQ']], 'buyer.country', 'QQ'];
+        yield 'contact name' => [['buyer' => ['contactName' => ['family' => 'Sm1th']]], 'buyer.contactName', 'Sm1th'];
+        yield 'currency' => [['currency' => 'XQZ'], 'currency', 'XQZ'];
+        yield 'GTIN' => [['items' => [['gtin' => '4006381333932', 'quantity' => 1]]], 'items[0].gtin', '4006381333932'];
+        yield 'ISBN' => [['items' => [['isbn' => '9780306406158', 'quantity' => 1]]], 'items[0].isbn', '9780306406158'];
+        yield 'IBAN' => [['payment' => ['iban' => 'DE89370400440532013001']], 'payment.iban', 'DE89370400440532013001'];
+        yield 'BIC' => [['payment' => ['iban' => 'DE89370400440532013000', 'bic' => 'COBAD']], 'payment.bic', 'COBAD'];
+        yield 'card number' => [['payment' => ['cardNumber' => '4111111111111112']], 'payment.cardNumber', '4111111111111112'];
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     */
+    #[TestWith([['items' => [['gtin' => '4006381333931', 'isbn' => '9780306406157', 'quantity' => 1]]], 'items[0].oneProduct'])]
+    #[TestWith([['items' => [['quantity' => 1]]], 'items[0].oneProduct'])]
+    #[TestWith([['items' => [['gtin' => '4006381333931', 'quantity' => 0]]], 'items[0].quantity'])]
+    #[TestWith([['payment' => ['iban' => 'DE89370400440532013000', 'cardNumber' => '4111111111111111']], 'payment.oneInstrument'])]
+    #[TestWith([['payment' => ['bic' => 'COBADEFFXXX', 'cardNumber' => '4111111111111111']], 'payment.oneInstrument'])]
+    #[TestWith([['payment' => []], 'payment.oneInstrument'])]
+    #[TestWith([['currency' => 'XEU'], 'minorUnits'])]
+    public function testAnIncompleteBlockIsUnprocessable(array $payload, string $propertyPath): void
+    {
+        $client = self::createClient();
+        $client->jsonRequest('POST', '/orders', ['amount' => 5000] + $payload);
+
+        self::assertResponseStatusCodeSame(422);
+        $content = (string) $client->getResponse()->getContent();
+        self::assertStringNotContainsString('4111111111111111', $content);
+        $body = json_decode($content, true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($body);
+        self::assertIsArray($body['violations'] ?? null);
+        self::assertContains($propertyPath, array_column($body['violations'], 'propertyPath'));
+        self::assertSame([], $this->sentPayments());
     }
 
     /**
@@ -84,6 +218,17 @@ final class CreateOrderControllerTest extends WebTestCase
         self::assertResponseStatusCodeSame(422);
         self::assertResponseHeaderSame('Content-Type', 'application/json');
         self::assertJson((string) $client->getResponse()->getContent());
+    }
+
+    /**
+     * @return list<object>
+     */
+    private function sentPayments(): array
+    {
+        $transport = self::getContainer()->get('messenger.transport.process_payment');
+        self::assertInstanceOf(InMemoryTransport::class, $transport);
+
+        return array_values(array_map(static fn (Envelope $envelope): object => $envelope->getMessage(), $transport->getSent()));
     }
 
     private function searchIndex(): RecordingOrderIndex

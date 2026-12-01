@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Unit\Entity;
+
+use App\Entity\Payment;
+use InvalidArgumentException;
+use MSSTC4PHP\ValueObject\Doctrine\Orm\Embeddable\MoneyAmount;
+use MSSTC4PHP\ValueObject\Finance\Iban;
+use MSSTC4PHP\ValueObject\Financial\Reference\CreditorReference;
+use MSSTC4PHP\ValueObject\I18n\CurrencyCode;
+use PHPUnit\Framework\Attributes\TestWith;
+use PHPUnit\Framework\TestCase;
+
+final class PaymentTest extends TestCase
+{
+    private const string ORDER_ID = '0190e0f6-0000-7000-8000-000000000001';
+
+    public function testABankAccountPaymentGetsAnIso11649ReferenceFromTheOrderId(): void
+    {
+        $payment = new Payment(self::ORDER_ID, new MoneyAmount(100, CurrencyCode::EUR), true, Iban::from('DE89370400440532013000'));
+
+        // The last 21 hexadecimal digits of the order id, the longest body ISO 11649 allows.
+        self::assertEquals(CreditorReference::fromParts('070008000000000000001'), $payment->reference());
+    }
+
+    public function testADeclinedBankAccountPaymentHasNoReference(): void
+    {
+        self::assertNull(new Payment(self::ORDER_ID, new MoneyAmount(100, CurrencyCode::EUR), false, Iban::from('DE89370400440532013000'))->reference());
+    }
+
+    public function testACardPaymentHasNoReference(): void
+    {
+        self::assertNull(new Payment(self::ORDER_ID, new MoneyAmount(100, CurrencyCode::EUR), true, maskedCard: '411111******1111')->reference());
+    }
+
+    #[TestWith(['4111111111111111'])]
+    #[TestWith(['4111 1111 1111 1111'])]
+    #[TestWith(['****'])]
+    public function testRefusesACardNumberThatIsNotMasked(string $card): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new Payment(self::ORDER_ID, new MoneyAmount(100, CurrencyCode::EUR), true, maskedCard: $card);
+    }
+
+    public function testRefusesABankAccountAndACardTogether(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new Payment(self::ORDER_ID, new MoneyAmount(100, CurrencyCode::EUR), true, Iban::from('DE89370400440532013000'), maskedCard: '411111******1111');
+    }
+
+    public function testRefusesAnOrderIdThatIsNotAUuid(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new Payment('order-1', new MoneyAmount(100, CurrencyCode::EUR), true);
+    }
+}

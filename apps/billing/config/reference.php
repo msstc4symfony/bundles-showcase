@@ -1565,6 +1565,15 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         },
  *     },
  * }
+ * @psalm-type Msstc4phpVoBaseConfig = array{
+ *     orm?: bool|Param|null, // Register the DBAL types. Null auto-detects; true fails if msstc4php/vo-base-doctrine or the doctrine extension is missing. // Default: null
+ *     odm?: bool|Param|null, // Register the ODM types. Null auto-detects; true fails if msstc4php/vo-base-doctrine or the doctrine_mongodb extension is missing. // Default: null
+ *     domain_types?: bool|Param, // Add the types of the installed domain Doctrine packages (vo-gs1-doctrine, vo-identifiers-doctrine, vo-documents-doctrine, vo-finance-doctrine, vo-organisations-doctrine) to the orm and odm maps. False keeps only the vo-base-doctrine types. // Default: true
+ *     validator?: bool|Param|null, // Register the ValidValueObject constraint validator. Null auto-detects. // Default: null
+ *     serializer?: bool|Param|null, // Register the Serializer normalizer for value objects. Null auto-detects symfony/serializer. // Default: null
+ *     value_resolver?: bool|Param|null, // Resolve controller arguments typed with a value object from route attributes. Null means on. // Default: null
+ *     codec_providers?: list<scalar|Param|null>,
+ * }
  * @psalm-type ConfigType = array{
  *     imports?: ImportsConfig,
  *     parameters?: ParametersConfig,
@@ -1583,6 +1592,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     msstc4symfony_tracing_bridge_profiling?: Msstc4symfonyTracingBridgeProfilingConfig,
  *     msstc4symfony_tracing_bridge_otlp?: Msstc4symfonyTracingBridgeOtlpConfig,
  *     msstc4symfony_slo?: Msstc4symfonySloConfig,
+ *     msstc4php_vo_base?: Msstc4phpVoBaseConfig,
  *     "when@dev"?: array{
  *         imports?: ImportsConfig,
  *         parameters?: ParametersConfig,
@@ -1601,6 +1611,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         msstc4symfony_tracing_bridge_profiling?: Msstc4symfonyTracingBridgeProfilingConfig,
  *         msstc4symfony_tracing_bridge_otlp?: Msstc4symfonyTracingBridgeOtlpConfig,
  *         msstc4symfony_slo?: Msstc4symfonySloConfig,
+ *         msstc4php_vo_base?: Msstc4phpVoBaseConfig,
  *     },
  *     "when@prod"?: array{
  *         imports?: ImportsConfig,
@@ -1620,6 +1631,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         msstc4symfony_tracing_bridge_profiling?: Msstc4symfonyTracingBridgeProfilingConfig,
  *         msstc4symfony_tracing_bridge_otlp?: Msstc4symfonyTracingBridgeOtlpConfig,
  *         msstc4symfony_slo?: Msstc4symfonySloConfig,
+ *         msstc4php_vo_base?: Msstc4phpVoBaseConfig,
  *     },
  *     "when@test"?: array{
  *         imports?: ImportsConfig,
@@ -1639,6 +1651,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         msstc4symfony_tracing_bridge_profiling?: Msstc4symfonyTracingBridgeProfilingConfig,
  *         msstc4symfony_tracing_bridge_otlp?: Msstc4symfonyTracingBridgeOtlpConfig,
  *         msstc4symfony_slo?: Msstc4symfonySloConfig,
+ *         msstc4php_vo_base?: Msstc4phpVoBaseConfig,
  *     },
  *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias
  *         imports?: ImportsConfig,

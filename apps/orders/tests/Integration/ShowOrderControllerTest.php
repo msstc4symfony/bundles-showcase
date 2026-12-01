@@ -22,8 +22,41 @@ final class ShowOrderControllerTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSame(
-            ['id' => $created['id'], 'status' => 'pending', 'amount' => 700],
+            ['id' => $created['id'], 'status' => 'pending', 'amount' => 700, 'currency' => 'EUR', 'buyer' => null, 'items' => [], 'payment' => null],
             json_decode((string) $client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR),
+        );
+    }
+
+    public function testShowsTheStoredValueObjectsAndOnlyTheMaskedCard(): void
+    {
+        $client = self::createClient();
+        $client->jsonRequest('POST', '/orders', [
+            'amount' => 700,
+            'currency' => 'JPY',
+            'buyer' => ['country' => 'DE', 'contactName' => ['family' => 'Smith']],
+            'items' => [['isbn' => '0-306-40615-2', 'quantity' => 3]],
+            'payment' => ['cardNumber' => '5555-5555-5555-4444'],
+        ]);
+        $created = json_decode((string) $client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($created);
+        self::assertIsString($created['id'] ?? null);
+
+        $client->request('GET', '/orders/' . $created['id']);
+
+        self::assertResponseIsSuccessful();
+        $content = (string) $client->getResponse()->getContent();
+        self::assertStringNotContainsString('5555555555554444', $content);
+        self::assertSame(
+            [
+                'id' => $created['id'],
+                'status' => 'pending',
+                'amount' => 700,
+                'currency' => 'JPY',
+                'buyer' => ['email' => null, 'country' => 'DE', 'vatNumber' => null, 'contactName' => ['family' => 'Smith', 'given' => null, 'latin' => 'SMITH']],
+                'items' => [['gtin' => null, 'isbn' => '0306406152', 'quantity' => 3]],
+                'payment' => ['method' => 'card', 'iban' => null, 'bic' => null, 'maskedCard' => '555555******4444', 'reference' => null],
+            ],
+            json_decode($content, true, flags: JSON_THROW_ON_ERROR),
         );
     }
 

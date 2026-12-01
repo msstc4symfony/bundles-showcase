@@ -33,11 +33,18 @@ final readonly class ProcessPaymentHandler
         // A redelivered message is answered again with the stored outcome instead of paying twice.
         $payment = $this->payments->findOneByOrderId($message->orderId);
         if (!$payment instanceof Payment) {
-            $payment = new Payment($message->orderId, $message->amount, $this->policy->approves($message->amount));
+            $payment = new Payment(
+                $message->orderId,
+                $message->money(),
+                $this->policy->approves($message->amount),
+                $message->iban,
+                $message->bic,
+                $message->maskedCard,
+            );
             $this->entityManager->persist($payment);
             $this->entityManager->flush();
         }
 
-        $this->bus->dispatch(new PaymentProcessed($message->orderId, $payment->isApproved()));
+        $this->bus->dispatch(new PaymentProcessed($message->orderId, $payment->isApproved(), $payment->reference()));
     }
 }

@@ -34,6 +34,16 @@ final readonly class OrdersClient
     }
 
     /**
+     * The VAT number is passed on as given, encoded as one path segment: orders decides whether it is valid.
+     *
+     * @throws OrdersUnavailable
+     */
+    public function byVatNumber(string $vatNumber): OrdersResponse
+    {
+        return $this->send('GET', '/orders/by-vat/' . rawurlencode($vatNumber), ['headers' => ['Accept' => 'application/json']]);
+    }
+
+    /**
      * @param array{headers?: array<string, string>, body?: string} $options
      *
      * @throws OrdersUnavailable

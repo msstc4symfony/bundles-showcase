@@ -146,6 +146,34 @@ final class OrdersControllerTest extends WebTestCase
         self::assertSame('{"error":"order_not_found"}', $browser->getResponse()->getContent());
     }
 
+    public function testOrdersByVatNumberAreForwardedAndMirrored(): void
+    {
+        $forwarded = [];
+        $browser = $this->browserWithOrders(static function (string $method, string $url) use (&$forwarded): MockResponse {
+            $forwarded[] = $method . ' ' . $url;
+
+            return new MockResponse('{"vatNumber":"DE123456789","orders":[]}');
+        });
+
+        $browser->request('GET', '/orders/by-vat/de%20123%20456%20789');
+
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame('{"vatNumber":"DE123456789","orders":[]}', $browser->getResponse()->getContent());
+        self::assertCount(1, $forwarded);
+        self::assertStringStartsWith('GET ', $forwarded[0]);
+        self::assertStringEndsWith('/orders/by-vat/de%20123%20456%20789', $forwarded[0]);
+    }
+
+    public function testAnInvalidVatNumberGetsTheAnswerOfOrders(): void
+    {
+        $browser = $this->browserWithOrders(static fn (): MockResponse => new MockResponse('{"title":"An error occurred","status":404,"detail":"Not Found"}', ['http_code' => 404]));
+
+        $browser->request('GET', '/orders/by-vat/XX1');
+
+        self::assertResponseStatusCodeSame(404);
+        self::assertSame(1, $this->orders()->calls);
+    }
+
     public function testAMalformedIdIsNotForwarded(): void
     {
         $browser = $this->browserWithOrders(static fn (): MockResponse => new MockResponse('{}'));

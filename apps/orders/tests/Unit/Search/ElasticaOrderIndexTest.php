@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Search;
 
+use App\Entity\Buyer;
 use App\Entity\Order;
+use App\Entity\PaymentInstrument;
 use App\Search\ElasticaOrderIndex;
 use App\Tests\Support\RecordingOperationMonitor;
 use App\Tests\Support\ThrowingOperationMonitor;
@@ -14,6 +16,16 @@ use Elastica\Document;
 use Elastica\Index;
 use Elastica\Response;
 use LogicException;
+use MSSTC4PHP\ValueObject\Documents\Name\GB\FamilyName;
+use MSSTC4PHP\ValueObject\Documents\Name\GB\GivenName;
+use MSSTC4PHP\ValueObject\Documents\Name\GB\PersonName;
+use MSSTC4PHP\ValueObject\Financial\Card\PaymentCardNumber;
+use MSSTC4PHP\ValueObject\Gs1\Key\Gtin;
+use MSSTC4PHP\ValueObject\I18n\CountryCode;
+use MSSTC4PHP\ValueObject\I18n\CurrencyCode;
+use MSSTC4PHP\ValueObject\Identifiers\Publication\Isbn;
+use MSSTC4PHP\ValueObject\Identity\EmailAddress;
+use MSSTC4PHP\ValueObject\Organisations\EU\VatNumber;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Client\ClientExceptionInterface;
@@ -36,7 +48,13 @@ final class ElasticaOrderIndexTest extends TestCase
                     'id' => $order->id(),
                     'status' => 'pending',
                     'amount' => 5000,
+                    'currency' => 'EUR',
                     'createdAt' => $order->createdAt()->format(DateTimeInterface::ATOM),
+                    'buyerCountry' => null,
+                    'buyerVatNumber' => null,
+                    'items' => [],
+                    'paymentMethod' => null,
+                    'maskedCard' => null,
                 ], $document->getData());
 
                 return true;
@@ -45,6 +63,34 @@ final class ElasticaOrderIndexTest extends TestCase
         ;
 
         new ElasticaOrderIndex($index, new RecordingOperationMonitor(), new NullLogger())->add($order);
+    }
+
+    public function testIndexesValueObjectsInTheirCanonicalFormWithoutPersonalData(): void
+    {
+        $order = new Order(
+            1999,
+            CurrencyCode::PLN,
+            new Buyer(EmailAddress::from('buyer@example.com'), CountryCode::PL, VatNumber::from('pl 123-456-78-90'), new PersonName(FamilyName::from('Smith'), GivenName::from('John'))),
+            PaymentInstrument::card(PaymentCardNumber::from('4111 1111 1111 1111')),
+        );
+        $order->addItem(Gtin::from('4006381333931'), 2);
+        $order->addItem(Isbn::from('978-0-306-40615-7'), 1);
+
+        $document = ElasticaOrderIndex::document($order);
+
+        self::assertSame('PLN', $document['currency']);
+        self::assertSame('PL', $document['buyerCountry']);
+        self::assertSame('PL1234567890', $document['buyerVatNumber']);
+        self::assertSame([
+            ['gtin' => '4006381333931', 'isbn' => null, 'quantity' => 2],
+            ['gtin' => null, 'isbn' => '9780306406157', 'quantity' => 1],
+        ], $document['items']);
+        self::assertSame('card', $document['paymentMethod']);
+        self::assertSame('411111******1111', $document['maskedCard']);
+        $encoded = json_encode($document, JSON_THROW_ON_ERROR);
+        self::assertStringNotContainsString('4111111111111111', $encoded);
+        self::assertStringNotContainsString('buyer@example.com', $encoded);
+        self::assertStringNotContainsString('Smith', $encoded);
     }
 
     public function testASuccessfulIndexingSucceedsTheOperation(): void

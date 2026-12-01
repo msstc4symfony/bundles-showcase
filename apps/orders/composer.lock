@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9ea6274cbc265cbc9ebab47b5e70f7f5",
+    "content-hash": "465c130f3a264f4788f0973b7e4edeae",
     "packages": [
         {
             "name": "baldinof/roadrunner-bundle",
@@ -155,8 +155,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-09-12T10:28:18+00:00",
-            "published-time": "2026-09-12T12:23:30+00:00"
+            "time": "2026-09-12T10:28:18+00:00"
         },
         {
             "name": "composer/semver",
@@ -233,8 +232,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-10-29T09:13:34+00:00",
-            "published-time": "2026-10-29T09:14:11+00:00"
+            "time": "2026-10-29T09:13:34+00:00"
         },
         {
             "name": "doctrine/collections",
@@ -320,8 +318,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-03T10:57:17+00:00",
-            "published-time": "2026-11-23T16:16:12+00:00"
+            "time": "2026-11-03T10:57:17+00:00"
         },
         {
             "name": "doctrine/dbal",
@@ -428,8 +425,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-14T18:08:09+00:00",
-            "published-time": "2026-11-14T18:18:19+00:00"
+            "time": "2026-11-14T18:08:09+00:00"
         },
         {
             "name": "doctrine/deprecations",
@@ -477,8 +473,7 @@
                 "issues": "https://github.com/doctrine/deprecations/issues",
                 "source": "https://github.com/doctrine/deprecations/tree/1.2.0"
             },
-            "time": "2026-11-11T10:04:49+00:00",
-            "published-time": "2026-11-11T10:12:24+00:00"
+            "time": "2026-11-11T10:04:49+00:00"
         },
         {
             "name": "doctrine/doctrine-bundle",
@@ -779,8 +774,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-01-29T07:11:08+00:00",
-            "published-time": "2026-01-29T07:11:33+00:00"
+            "time": "2026-01-29T07:11:08+00:00"
         },
         {
             "name": "doctrine/inflector",
@@ -1301,8 +1295,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-03T14:15:35+00:00",
-            "published-time": "2026-10-13T09:53:23+00:00"
+            "time": "2026-10-03T14:15:35+00:00"
         },
         {
             "name": "doctrine/sql-formatter",
@@ -1622,8 +1615,7 @@
             "support": {
                 "source": "https://github.com/protocolbuffers/protobuf-php/tree/v5.36.2"
             },
-            "time": "2026-09-17T15:56:42+00:00",
-            "published-time": "2026-09-17T15:56:48+00:00"
+            "time": "2026-09-17T15:56:42+00:00"
         },
         {
             "name": "guzzlehttp/guzzle",
@@ -2059,8 +2051,1048 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-16T10:43:05+00:00",
-            "published-time": "2026-11-16T10:45:37+00:00"
+            "time": "2026-11-16T10:43:05+00:00"
+        },
+        {
+            "name": "msstc4php/vo-base",
+            "version": "v1.4.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/msstc4php/vo-base.git",
+                "reference": "c1ee75c3fe98d3aa6522fa5aadfb79266b4c89bc"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/msstc4php/vo-base/zipball/c1ee75c3fe98d3aa6522fa5aadfb79266b4c89bc",
+                "reference": "c1ee75c3fe98d3aa6522fa5aadfb79266b4c89bc",
+                "shasum": ""
+            },
+            "require": {
+                "ext-bcmath": "*",
+                "php": ">=8.4"
+            },
+            "conflict": {
+                "brick/math": "<0.15",
+                "brick/money": "<0.15"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.76",
+                "phpstan/extension-installer": "^1.4",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpunit/phpunit": ">=11.0",
+                "rector/rector": "^2.1",
+                "roave/security-advisories": "dev-latest"
+            },
+            "suggest": {
+                "brick/math": "Enables arithmetic on Decimal and Percentage (add, divide, round, ...).",
+                "brick/money": "Pairs with CurrencyCode for full money handling (arithmetic, rounding).",
+                "msstc4php/vo-base-bundle": "Symfony Validator constraints and a bundle that wires everything up.",
+                "msstc4php/vo-base-doctrine": "Doctrine ORM and MongoDB ODM field types and money embeddables for these value objects."
+            },
+            "type": "library",
+            "extra": {
+                "bundle-standard": {
+                    "kind": "library",
+                    "runtime": "php84"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "MSSTC4PHP\\ValueObject\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Maxim Shamaev",
+                    "email": "maxim.shamaev@gmail.com"
+                }
+            ],
+            "description": "Immutable value objects for PHP 8.4+, with no framework dependencies.",
+            "keywords": [
+                "ddd",
+                "immutable",
+                "value-object"
+            ],
+            "support": {
+                "issues": "https://github.com/msstc4php/vo-base/issues",
+                "source": "https://github.com/msstc4php/vo-base/tree/v1.4.1"
+            },
+            "time": "2026-11-24T04:39:43+00:00"
+        },
+        {
+            "name": "msstc4php/vo-base-bundle",
+            "version": "v2.3.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/msstc4php/vo-base-bundle.git",
+                "reference": "18a89c91cac107753dbe4802af1e225d18150bff"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/msstc4php/vo-base-bundle/zipball/18a89c91cac107753dbe4802af1e225d18150bff",
+                "reference": "18a89c91cac107753dbe4802af1e225d18150bff",
+                "shasum": ""
+            },
+            "require": {
+                "msstc4php/vo-base": "^1.4",
+                "php": ">=8.4",
+                "symfony/config": "^7.4|^8.0",
+                "symfony/dependency-injection": "^7.4|^8.0",
+                "symfony/http-kernel": "^7.4|^8.0"
+            },
+            "conflict": {
+                "msstc4php/vo-base-doctrine-bridge": "*",
+                "msstc4symfony/vo-base-bridge": "*",
+                "symfony/symfony": "*"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.76",
+                "phpstan/extension-installer": "^1.4",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpstan/phpstan-symfony": "^2.0",
+                "phpunit/phpunit": ">=11.0",
+                "rector/rector": "^2.1",
+                "roave/security-advisories": "dev-latest",
+                "symfony/framework-bundle": "^7.4|^8.0",
+                "symfony/property-access": "^7.4|^8.0",
+                "symfony/serializer": "^7.4|^8.0",
+                "symfony/validator": "^7.4|^8.0"
+            },
+            "suggest": {
+                "msstc4php/vo-base-doctrine": "To have the bundle register the Doctrine ORM/ODM types as well.",
+                "msstc4php/vo-documents-doctrine": "To have the bundle register the identity-document Doctrine types as well.",
+                "msstc4php/vo-finance-doctrine": "To have the bundle register the finance Doctrine types as well.",
+                "msstc4php/vo-gs1-doctrine": "To have the bundle register the GS1 Doctrine types as well.",
+                "msstc4php/vo-identifiers-doctrine": "To have the bundle register the identifier Doctrine types as well.",
+                "msstc4php/vo-organisations-doctrine": "To have the bundle register the organisation Doctrine types as well.",
+                "symfony/validator": "To validate raw input against value object rules via constraints."
+            },
+            "type": "symfony-bundle",
+            "extra": {
+                "symfony": {
+                    "require": "^7.4|^8.0",
+                    "allow-contrib": false
+                },
+                "bundle-standard": {
+                    "runtime": "php84"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "MSSTC4PHP\\ValueObject\\Bundle\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Maxim Shamaev",
+                    "email": "maxim.shamaev@gmail.com"
+                }
+            ],
+            "description": "Symfony Validator constraints and a bundle for msstc4php/vo-base.",
+            "keywords": [
+                "Bridge",
+                "bundle",
+                "ddd",
+                "symfony",
+                "validator",
+                "value-object"
+            ],
+            "support": {
+                "issues": "https://github.com/msstc4php/vo-base-bundle/issues",
+                "source": "https://github.com/msstc4php/vo-base-bundle/tree/v2.3.0"
+            },
+            "time": "2026-12-01T04:46:41+00:00"
+        },
+        {
+            "name": "msstc4php/vo-base-doctrine",
+            "version": "v1.3.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/msstc4php/vo-base-doctrine.git",
+                "reference": "175c723ff0794cf5c2677670aad474fd0bf3749c"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/msstc4php/vo-base-doctrine/zipball/175c723ff0794cf5c2677670aad474fd0bf3749c",
+                "reference": "175c723ff0794cf5c2677670aad474fd0bf3749c",
+                "shasum": ""
+            },
+            "require": {
+                "msstc4php/vo-base": "^1.2",
+                "php": ">=8.4"
+            },
+            "conflict": {
+                "brick/math": "<0.15",
+                "brick/money": "<0.15",
+                "msstc4php/vo-base-doctrine-bridge": "*"
+            },
+            "require-dev": {
+                "brick/math": "^0.15 || ^0.16 || ^0.17 || ^0.18 || ^0.19 || ^0.20 || ^1.0",
+                "brick/money": "^0.15",
+                "doctrine/dbal": "^4.4",
+                "doctrine/mongodb-odm": "^2.9",
+                "doctrine/orm": "^3.3",
+                "friendsofphp/php-cs-fixer": "^3.76",
+                "phpstan/extension-installer": "^1.4",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-doctrine": "^2.0",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpunit/phpunit": ">=11.0",
+                "rector/rector": "^2.1",
+                "roave/security-advisories": "dev-latest"
+            },
+            "suggest": {
+                "brick/money": "Required by BrickMoneyType and by the money embeddables' Money conversion methods.",
+                "doctrine/dbal": "To persist scalar value objects as Doctrine ORM column types.",
+                "doctrine/mongodb-odm": "To persist value objects with Doctrine MongoDB ODM.",
+                "doctrine/orm": "To map value objects and the money embeddables."
+            },
+            "type": "library",
+            "extra": {
+                "bundle-standard": {
+                    "kind": "library",
+                    "runtime": "php84"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "MSSTC4PHP\\ValueObject\\Doctrine\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Maxim Shamaev",
+                    "email": "maxim.shamaev@gmail.com"
+                }
+            ],
+            "description": "Doctrine ORM and MongoDB ODM types and embeddables for msstc4php/vo-base.",
+            "keywords": [
+                "Bridge",
+                "dbal",
+                "ddd",
+                "doctrine",
+                "mongodb-odm",
+                "orm",
+                "value-object"
+            ],
+            "support": {
+                "issues": "https://github.com/msstc4php/vo-base-doctrine/issues",
+                "source": "https://github.com/msstc4php/vo-base-doctrine/tree/v1.3.1"
+            },
+            "time": "2026-12-01T04:42:08+00:00"
+        },
+        {
+            "name": "msstc4php/vo-documents",
+            "version": "v1.3.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/msstc4php/vo-documents.git",
+                "reference": "f565d284665c2115571f4d14b34540dea57bfd78"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/msstc4php/vo-documents/zipball/f565d284665c2115571f4d14b34540dea57bfd78",
+                "reference": "f565d284665c2115571f4d14b34540dea57bfd78",
+                "shasum": ""
+            },
+            "require": {
+                "ext-mbstring": "*",
+                "lib-pcre": ">=10.40",
+                "msstc4php/vo-base": "^1.4",
+                "php": ">=8.4",
+                "symfony/polyfill-intl-normalizer": "^1.31"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.76",
+                "phpstan/extension-installer": "^1.4",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpunit/phpunit": ">=11.0",
+                "rector/rector": "^2.1",
+                "roave/security-advisories": "dev-latest"
+            },
+            "type": "library",
+            "extra": {
+                "bundle-standard": {
+                    "kind": "library",
+                    "runtime": "php84"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "MSSTC4PHP\\ValueObject\\Documents\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Maxim Shamaev",
+                    "email": "maxim.shamaev@gmail.com"
+                }
+            ],
+            "description": "Value objects for identity documents and personal names of the world's largest economies, with ICAO 9303 Latin names.",
+            "keywords": [
+                "ddd",
+                "driver-licence",
+                "icao-9303",
+                "identity-document",
+                "mrz",
+                "passport",
+                "personal-name",
+                "tax-id",
+                "transliteration",
+                "value-object"
+            ],
+            "support": {
+                "source": "https://github.com/msstc4php/vo-documents/tree/v1.3.0"
+            },
+            "time": "2026-11-27T08:08:26+00:00"
+        },
+        {
+            "name": "msstc4php/vo-documents-doctrine",
+            "version": "v1.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/msstc4php/vo-documents-doctrine.git",
+                "reference": "a3fb42e72bf717b3fe46c9ff27c60caba09fe262"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/msstc4php/vo-documents-doctrine/zipball/a3fb42e72bf717b3fe46c9ff27c60caba09fe262",
+                "reference": "a3fb42e72bf717b3fe46c9ff27c60caba09fe262",
+                "shasum": ""
+            },
+            "require": {
+                "msstc4php/vo-base": "^1.4",
+                "msstc4php/vo-base-doctrine": "^1.3",
+                "msstc4php/vo-documents": "^1.0",
+                "php": ">=8.4"
+            },
+            "conflict": {
+                "doctrine/dbal": "<4",
+                "doctrine/mongodb-odm": "<2.9",
+                "doctrine/orm": "<3"
+            },
+            "require-dev": {
+                "doctrine/dbal": "^4.4",
+                "doctrine/mongodb-odm": "^2.9",
+                "doctrine/orm": "^3.3",
+                "friendsofphp/php-cs-fixer": "^3.76",
+                "phpstan/extension-installer": "^1.4",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-doctrine": "^2.0",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpunit/phpunit": ">=11.0",
+                "rector/rector": "^2.1",
+                "roave/security-advisories": "dev-latest"
+            },
+            "suggest": {
+                "doctrine/dbal": "To persist the document value objects as Doctrine ORM column types.",
+                "doctrine/mongodb-odm": "To persist the document value objects with Doctrine MongoDB ODM.",
+                "doctrine/orm": "To map the document value objects with Doctrine ORM."
+            },
+            "type": "library",
+            "extra": {
+                "bundle-standard": {
+                    "kind": "library",
+                    "runtime": "php84"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "MSSTC4PHP\\ValueObject\\Documents\\Doctrine\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Maxim Shamaev",
+                    "email": "maxim.shamaev@gmail.com"
+                }
+            ],
+            "description": "Doctrine ORM and MongoDB ODM types for msstc4php/vo-documents.",
+            "keywords": [
+                "Bridge",
+                "dbal",
+                "ddd",
+                "doctrine",
+                "identity-document",
+                "mongodb-odm",
+                "orm",
+                "personal-name",
+                "value-object"
+            ],
+            "support": {
+                "issues": "https://github.com/msstc4php/vo-documents-doctrine/issues",
+                "source": "https://github.com/msstc4php/vo-documents-doctrine/tree/v1.0.1"
+            },
+            "time": "2026-12-01T04:42:09+00:00"
+        },
+        {
+            "name": "msstc4php/vo-finance",
+            "version": "v1.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/msstc4php/vo-finance.git",
+                "reference": "c874c2d684c3900d11dc0d6fb6270ce4ab0a99a5"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/msstc4php/vo-finance/zipball/c874c2d684c3900d11dc0d6fb6270ce4ab0a99a5",
+                "reference": "c874c2d684c3900d11dc0d6fb6270ce4ab0a99a5",
+                "shasum": ""
+            },
+            "require": {
+                "ext-bcmath": "*",
+                "msstc4php/vo-base": "^1.4",
+                "php": ">=8.4"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.76",
+                "phpstan/extension-installer": "^1.4",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpunit/phpunit": ">=11.0",
+                "rector/rector": "^2.1",
+                "roave/security-advisories": "dev-latest"
+            },
+            "suggest": {
+                "ext-mbstring": "Required by EpcQr::fromBytes() and Gost56042Payload::fromBytes() to transcode payloads declared in a single-byte character set."
+            },
+            "type": "library",
+            "extra": {
+                "bundle-standard": {
+                    "kind": "library",
+                    "runtime": "php84"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "MSSTC4PHP\\ValueObject\\Financial\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Maxim Shamaev",
+                    "email": "maxim.shamaev@gmail.com"
+                }
+            ],
+            "description": "Value objects for securities identifiers (ISIN, LEI, FIGI, CUSIP, SEDOL and others), payment card numbers and payment QR payloads (EMVCo merchant-presented QR and national profiles, EPC QR, Swiss QR-bill, GOST R 56042, SBP, UPI).",
+            "keywords": [
+                "EMVCo",
+                "IIN",
+                "ISIN",
+                "MIC",
+                "Promptpay",
+                "SEDOL",
+                "Sbp",
+                "cfi",
+                "cusip",
+                "ddd",
+                "epc-qr",
+                "figi",
+                "finance",
+                "fisn",
+                "lei",
+                "luhn",
+                "payment-card",
+                "pix",
+                "qr-bill",
+                "qr-code",
+                "upi",
+                "upi-payment",
+                "valor",
+                "value-object",
+                "wkn"
+            ],
+            "support": {
+                "source": "https://github.com/msstc4php/vo-finance/tree/v1.2.0"
+            },
+            "time": "2026-11-24T06:10:34+00:00"
+        },
+        {
+            "name": "msstc4php/vo-finance-doctrine",
+            "version": "v1.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/msstc4php/vo-finance-doctrine.git",
+                "reference": "0e83df53bbc86a7165e9cc738d91e0ffe9ae8de5"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/msstc4php/vo-finance-doctrine/zipball/0e83df53bbc86a7165e9cc738d91e0ffe9ae8de5",
+                "reference": "0e83df53bbc86a7165e9cc738d91e0ffe9ae8de5",
+                "shasum": ""
+            },
+            "require": {
+                "msstc4php/vo-base-doctrine": "^1.3",
+                "msstc4php/vo-finance": "^1.0",
+                "php": ">=8.4"
+            },
+            "require-dev": {
+                "doctrine/dbal": "^4.4",
+                "doctrine/mongodb-odm": "^2.9",
+                "doctrine/orm": "^3.3",
+                "friendsofphp/php-cs-fixer": "^3.76",
+                "phpstan/extension-installer": "^1.4",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-doctrine": "^2.0",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpunit/phpunit": ">=11.0",
+                "rector/rector": "^2.1",
+                "roave/security-advisories": "dev-latest"
+            },
+            "suggest": {
+                "doctrine/dbal": "To persist the finance value objects as Doctrine ORM column types.",
+                "doctrine/mongodb-odm": "To persist the finance value objects with Doctrine MongoDB ODM.",
+                "doctrine/orm": "To map the finance value objects with Doctrine ORM."
+            },
+            "type": "library",
+            "extra": {
+                "bundle-standard": {
+                    "kind": "library",
+                    "runtime": "php84"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "MSSTC4PHP\\ValueObject\\Financial\\Doctrine\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Maxim Shamaev",
+                    "email": "maxim.shamaev@gmail.com"
+                }
+            ],
+            "description": "Doctrine ORM and MongoDB ODM types for msstc4php/vo-finance.",
+            "keywords": [
+                "Bridge",
+                "ISIN",
+                "dbal",
+                "ddd",
+                "doctrine",
+                "finance",
+                "lei",
+                "mongodb-odm",
+                "orm",
+                "payment-card",
+                "payment-qr",
+                "value-object"
+            ],
+            "support": {
+                "source": "https://github.com/msstc4php/vo-finance-doctrine/tree/v1.0.1"
+            },
+            "time": "2026-12-01T04:42:08+00:00"
+        },
+        {
+            "name": "msstc4php/vo-gs1",
+            "version": "v1.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/msstc4php/vo-gs1.git",
+                "reference": "31a843f78624c54c64b69d98e0487c107dd134f6"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/msstc4php/vo-gs1/zipball/31a843f78624c54c64b69d98e0487c107dd134f6",
+                "reference": "31a843f78624c54c64b69d98e0487c107dd134f6",
+                "shasum": ""
+            },
+            "require": {
+                "msstc4php/vo-base": "^1.4",
+                "php": ">=8.4"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.76",
+                "phpstan/extension-installer": "^1.4",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpunit/phpunit": ">=11.0",
+                "rector/rector": "^2.1",
+                "roave/security-advisories": "dev-latest"
+            },
+            "type": "library",
+            "extra": {
+                "bundle-standard": {
+                    "kind": "library",
+                    "runtime": "php84"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "MSSTC4PHP\\ValueObject\\Gs1\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Maxim Shamaev",
+                    "email": "maxim.shamaev@gmail.com"
+                }
+            ],
+            "description": "Value objects for GS1 identification keys, element strings, Digital Link and EPC URIs, medical-device UDI and NDC, and Russian and EU marking codes.",
+            "keywords": [
+                "HIBC",
+                "UDI",
+                "application-identifier",
+                "chestny-znak",
+                "ddd",
+                "digital-link",
+                "ean",
+                "epc",
+                "fmd",
+                "gln",
+                "gs1",
+                "gs1-128",
+                "gs1-datamatrix",
+                "gtin",
+                "isbt-128",
+                "marking",
+                "ndc",
+                "sscc",
+                "upc",
+                "value-object"
+            ],
+            "support": {
+                "source": "https://github.com/msstc4php/vo-gs1/tree/v1.2.0"
+            },
+            "time": "2026-11-24T08:25:44+00:00"
+        },
+        {
+            "name": "msstc4php/vo-gs1-doctrine",
+            "version": "v1.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/msstc4php/vo-gs1-doctrine.git",
+                "reference": "815ca1b3f590f645bbfe8e811e44ff44a2b3b072"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/msstc4php/vo-gs1-doctrine/zipball/815ca1b3f590f645bbfe8e811e44ff44a2b3b072",
+                "reference": "815ca1b3f590f645bbfe8e811e44ff44a2b3b072",
+                "shasum": ""
+            },
+            "require": {
+                "msstc4php/vo-base-doctrine": "^1.3",
+                "msstc4php/vo-gs1": "^1.0",
+                "php": ">=8.4"
+            },
+            "require-dev": {
+                "doctrine/dbal": "^4.4",
+                "doctrine/mongodb-odm": "^2.9",
+                "doctrine/orm": "^3.3",
+                "friendsofphp/php-cs-fixer": "^3.76",
+                "phpstan/extension-installer": "^1.4",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-doctrine": "^2.0",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpunit/phpunit": ">=11.0",
+                "rector/rector": "^2.1",
+                "roave/security-advisories": "dev-latest"
+            },
+            "suggest": {
+                "doctrine/dbal": "To persist the GS1 value objects as Doctrine ORM column types.",
+                "doctrine/mongodb-odm": "To persist the GS1 value objects with Doctrine MongoDB ODM.",
+                "doctrine/orm": "To map the GS1 value objects with Doctrine ORM."
+            },
+            "type": "library",
+            "extra": {
+                "bundle-standard": {
+                    "kind": "library",
+                    "runtime": "php84"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "MSSTC4PHP\\ValueObject\\Gs1\\Doctrine\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Maxim Shamaev",
+                    "email": "maxim.shamaev@gmail.com"
+                }
+            ],
+            "description": "Doctrine ORM and MongoDB ODM types for msstc4php/vo-gs1.",
+            "keywords": [
+                "Bridge",
+                "UDI",
+                "dbal",
+                "ddd",
+                "doctrine",
+                "gs1",
+                "gtin",
+                "marking",
+                "mongodb-odm",
+                "orm",
+                "value-object"
+            ],
+            "support": {
+                "source": "https://github.com/msstc4php/vo-gs1-doctrine/tree/v1.0.1"
+            },
+            "time": "2026-12-01T04:42:08+00:00"
+        },
+        {
+            "name": "msstc4php/vo-identifiers",
+            "version": "v2.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/msstc4php/vo-identifiers.git",
+                "reference": "d2cb7469bc0cc0d69216f3eaf436d9102687e592"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/msstc4php/vo-identifiers/zipball/d2cb7469bc0cc0d69216f3eaf436d9102687e592",
+                "reference": "d2cb7469bc0cc0d69216f3eaf436d9102687e592",
+                "shasum": ""
+            },
+            "require": {
+                "msstc4php/vo-base": "^1.4",
+                "msstc4php/vo-gs1": "^1.0",
+                "php": ">=8.4"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.76",
+                "phpstan/extension-installer": "^1.4",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpunit/phpunit": ">=11.0",
+                "rector/rector": "^2.1",
+                "roave/security-advisories": "dev-latest"
+            },
+            "type": "library",
+            "extra": {
+                "bundle-standard": {
+                    "kind": "library",
+                    "runtime": "php84"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "MSSTC4PHP\\ValueObject\\Identifiers\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Maxim Shamaev",
+                    "email": "maxim.shamaev@gmail.com"
+                }
+            ],
+            "description": "Value objects for publication and media identifiers (ISBN, ISSN, ISRC, DOI, ORCID and others), transport and logistics identifiers (VIN, container number, IMO, MMSI), telecom identities (IMEI, ICCID, IMSI, EID) and chemistry, trade and energy identifiers (CAS, EC, HS, EIC, MPAN).",
+            "keywords": [
+                "IMO",
+                "ISBN",
+                "ISMN",
+                "ISSN",
+                "ISWC",
+                "RoR",
+                "ark",
+                "cas",
+                "container-number",
+                "ddd",
+                "doi",
+                "eID",
+                "eic",
+                "iccid",
+                "identifiers",
+                "imei",
+                "imsi",
+                "isan",
+                "isni",
+                "isrc",
+                "mmsi",
+                "mpan",
+                "orcid",
+                "value-object",
+                "vin",
+                "wmi"
+            ],
+            "support": {
+                "source": "https://github.com/msstc4php/vo-identifiers/tree/v2.0.0"
+            },
+            "time": "2026-11-27T07:57:54+00:00"
+        },
+        {
+            "name": "msstc4php/vo-identifiers-doctrine",
+            "version": "v1.1.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/msstc4php/vo-identifiers-doctrine.git",
+                "reference": "76e280a3917663bb4053c7ffdaf2cff18c995bac"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/msstc4php/vo-identifiers-doctrine/zipball/76e280a3917663bb4053c7ffdaf2cff18c995bac",
+                "reference": "76e280a3917663bb4053c7ffdaf2cff18c995bac",
+                "shasum": ""
+            },
+            "require": {
+                "msstc4php/vo-base-doctrine": "^1.3",
+                "msstc4php/vo-identifiers": "^1.0 || ^2.0",
+                "php": ">=8.4"
+            },
+            "require-dev": {
+                "doctrine/dbal": "^4.4",
+                "doctrine/mongodb-odm": "^2.9",
+                "doctrine/orm": "^3.3",
+                "friendsofphp/php-cs-fixer": "^3.76",
+                "phpstan/extension-installer": "^1.4",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-doctrine": "^2.0",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpunit/phpunit": ">=11.0",
+                "rector/rector": "^2.1",
+                "roave/security-advisories": "dev-latest"
+            },
+            "suggest": {
+                "doctrine/dbal": "To persist the identifier value objects as Doctrine ORM column types.",
+                "doctrine/mongodb-odm": "To persist the identifier value objects with Doctrine MongoDB ODM.",
+                "doctrine/orm": "To map the identifier value objects with Doctrine ORM."
+            },
+            "type": "library",
+            "extra": {
+                "bundle-standard": {
+                    "kind": "library",
+                    "runtime": "php84"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "MSSTC4PHP\\ValueObject\\Identifiers\\Doctrine\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Maxim Shamaev",
+                    "email": "maxim.shamaev@gmail.com"
+                }
+            ],
+            "description": "Doctrine ORM and MongoDB ODM types for msstc4php/vo-identifiers.",
+            "keywords": [
+                "Bridge",
+                "ISBN",
+                "dbal",
+                "ddd",
+                "doctrine",
+                "identifiers",
+                "imei",
+                "mongodb-odm",
+                "orm",
+                "value-object",
+                "vin"
+            ],
+            "support": {
+                "source": "https://github.com/msstc4php/vo-identifiers-doctrine/tree/v1.1.1"
+            },
+            "time": "2026-12-01T04:42:09+00:00"
+        },
+        {
+            "name": "msstc4php/vo-organisations",
+            "version": "v0.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/msstc4php/vo-organisations.git",
+                "reference": "9247058b63b2eda5d9fb7f8f25c81200e89b109f"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/msstc4php/vo-organisations/zipball/9247058b63b2eda5d9fb7f8f25c81200e89b109f",
+                "reference": "9247058b63b2eda5d9fb7f8f25c81200e89b109f",
+                "shasum": ""
+            },
+            "require": {
+                "msstc4php/vo-base": "^1.4",
+                "php": ">=8.4"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.76",
+                "phpstan/extension-installer": "^1.4",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpunit/phpunit": ">=11.0",
+                "rector/rector": "^2.1",
+                "roave/security-advisories": "dev-latest"
+            },
+            "type": "library",
+            "extra": {
+                "bundle-standard": {
+                    "kind": "library",
+                    "runtime": "php84"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "MSSTC4PHP\\ValueObject\\Organisations\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Maxim Shamaev",
+                    "email": "maxim.shamaev@gmail.com"
+                }
+            ],
+            "description": "Value objects for company, tax and business registration numbers of Australia, Brazil, Switzerland, China, the EU VAT area, France, the United Kingdom, India, Italy, Japan, Mexico, Poland, Russia and the United States.",
+            "keywords": [
+                "EIN",
+                "INN",
+                "Siren",
+                "Siret",
+                "UID",
+                "abn",
+                "cnpj",
+                "company-number",
+                "ddd",
+                "gstin",
+                "kpp",
+                "ogrn",
+                "organisation",
+                "tax-id",
+                "value-object",
+                "vat"
+            ],
+            "support": {
+                "source": "https://github.com/msstc4php/vo-organisations/tree/v0.1.0"
+            },
+            "time": "2026-11-27T12:40:06+00:00"
+        },
+        {
+            "name": "msstc4php/vo-organisations-doctrine",
+            "version": "v0.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/msstc4php/vo-organisations-doctrine.git",
+                "reference": "ce5e5f58b295597efc1fcb5209c39617e46da616"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/msstc4php/vo-organisations-doctrine/zipball/ce5e5f58b295597efc1fcb5209c39617e46da616",
+                "reference": "ce5e5f58b295597efc1fcb5209c39617e46da616",
+                "shasum": ""
+            },
+            "require": {
+                "msstc4php/vo-base-doctrine": "^1.3",
+                "msstc4php/vo-organisations": "^0.1",
+                "php": ">=8.4"
+            },
+            "require-dev": {
+                "doctrine/dbal": "^4.4",
+                "doctrine/mongodb-odm": "^2.9",
+                "doctrine/orm": "^3.3",
+                "friendsofphp/php-cs-fixer": "^3.76",
+                "phpstan/extension-installer": "^1.4",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-doctrine": "^2.0",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpunit/phpunit": ">=11.0",
+                "rector/rector": "^2.1",
+                "roave/security-advisories": "dev-latest"
+            },
+            "suggest": {
+                "doctrine/dbal": "To persist the organisation value objects as Doctrine ORM column types.",
+                "doctrine/mongodb-odm": "To persist the organisation value objects with Doctrine MongoDB ODM.",
+                "doctrine/orm": "To map the organisation value objects with Doctrine ORM."
+            },
+            "type": "library",
+            "extra": {
+                "bundle-standard": {
+                    "kind": "library",
+                    "runtime": "php84"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "MSSTC4PHP\\ValueObject\\Organisations\\Doctrine\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Maxim Shamaev",
+                    "email": "maxim.shamaev@gmail.com"
+                }
+            ],
+            "description": "Doctrine ORM and MongoDB ODM types for msstc4php/vo-organisations.",
+            "keywords": [
+                "Bridge",
+                "company-number",
+                "dbal",
+                "ddd",
+                "doctrine",
+                "mongodb-odm",
+                "organisation",
+                "orm",
+                "tax-id",
+                "value-object",
+                "vat"
+            ],
+            "support": {
+                "source": "https://github.com/msstc4php/vo-organisations-doctrine/tree/v0.1.0"
+            },
+            "time": "2026-11-27T12:41:55+00:00"
         },
         {
             "name": "msstc4symfony/healthcheck-bundle",
@@ -3559,8 +4591,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-26T08:19:16+00:00",
-            "published-time": "2026-11-26T08:20:50+00:00"
+            "time": "2026-11-26T08:19:16+00:00"
         },
         {
             "name": "nyholm/psr7-server",
@@ -3626,8 +4657,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2023-11-08T09:30:43+00:00",
-            "published-time": "2023-11-08T09:33:01+00:00"
+            "time": "2023-11-08T09:30:43+00:00"
         },
         {
             "name": "open-telemetry/api",
@@ -3704,8 +4734,7 @@
                 "issues": "https://github.com/open-telemetry/opentelemetry-php/issues",
                 "source": "https://github.com/open-telemetry/opentelemetry-php"
             },
-            "time": "2026-11-26T01:07:02+00:00",
-            "published-time": "2026-11-26T01:12:13+00:00"
+            "time": "2026-11-26T01:07:02+00:00"
         },
         {
             "name": "open-telemetry/context",
@@ -3763,8 +4792,7 @@
                 "issues": "https://github.com/open-telemetry/opentelemetry-php/issues",
                 "source": "https://github.com/open-telemetry/opentelemetry-php"
             },
-            "time": "2026-11-05T11:54:49+00:00",
-            "published-time": "2026-11-05T12:00:45+00:00"
+            "time": "2026-11-05T11:54:49+00:00"
         },
         {
             "name": "open-telemetry/exporter-otlp",
@@ -3834,8 +4862,7 @@
                 "issues": "https://github.com/open-telemetry/opentelemetry-php/issues",
                 "source": "https://github.com/open-telemetry/opentelemetry-php"
             },
-            "time": "2026-11-19T08:10:15+00:00",
-            "published-time": "2026-11-19T08:15:24+00:00"
+            "time": "2026-11-19T08:10:15+00:00"
         },
         {
             "name": "open-telemetry/gen-otlp-protobuf",
@@ -3901,8 +4928,7 @@
                 "issues": "https://github.com/open-telemetry/opentelemetry-php/issues",
                 "source": "https://github.com/open-telemetry/opentelemetry-php"
             },
-            "time": "2026-11-05T11:54:49+00:00",
-            "published-time": "2026-11-05T12:00:37+00:00"
+            "time": "2026-11-05T11:54:49+00:00"
         },
         {
             "name": "open-telemetry/sdk",
@@ -4003,8 +5029,7 @@
                 "issues": "https://github.com/open-telemetry/opentelemetry-php/issues",
                 "source": "https://github.com/open-telemetry/opentelemetry-php"
             },
-            "time": "2026-11-26T01:07:02+00:00",
-            "published-time": "2026-11-26T01:12:08+00:00"
+            "time": "2026-11-26T01:07:02+00:00"
         },
         {
             "name": "open-telemetry/sem-conv",
@@ -4061,8 +5086,7 @@
                 "issues": "https://github.com/open-telemetry/opentelemetry-php/issues",
                 "source": "https://github.com/open-telemetry/opentelemetry-php"
             },
-            "time": "2026-11-26T01:07:02+00:00",
-            "published-time": "2026-11-26T01:12:12+00:00"
+            "time": "2026-11-26T01:07:02+00:00"
         },
         {
             "name": "pagerfanta/pagerfanta",
@@ -4241,8 +5265,7 @@
                 "issues": "https://github.com/php-http/discovery/issues",
                 "source": "https://github.com/php-http/discovery/tree/1.21.0"
             },
-            "time": "2026-11-29T13:21:59+00:00",
-            "published-time": "2026-11-29T13:22:22+00:00"
+            "time": "2026-11-29T13:21:59+00:00"
         },
         {
             "name": "php-http/httplug",
@@ -4354,6 +5377,169 @@
             "time": "2024-03-15T13:55:21+00:00"
         },
         {
+            "name": "phpdocumentor/reflection-common",
+            "version": "2.2.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/phpDocumentor/ReflectionCommon.git",
+                "reference": "ee15a5a2022c8383906b225055e9496a6a5e6e3b"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/phpDocumentor/ReflectionCommon/zipball/ee15a5a2022c8383906b225055e9496a6a5e6e3b",
+                "reference": "ee15a5a2022c8383906b225055e9496a6a5e6e3b",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^7.4 || ^8.0"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^1.8",
+                "phpunit/phpunit": "^9.5",
+                "vimeo/psalm": "^4.25"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-2.x": "2.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "phpDocumentor\\Reflection\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Jaap van Otterdijk",
+                    "email": "opensource@ijaap.nl"
+                }
+            ],
+            "description": "Common reflection classes used by phpdocumentor to reflect the code structure",
+            "homepage": "https://www.phpdoc.org",
+            "keywords": [
+                "FQSEN",
+                "phpDocumentor",
+                "phpdoc",
+                "reflection",
+                "static analysis"
+            ],
+            "support": {
+                "issues": "https://github.com/phpDocumentor/ReflectionCommon/issues",
+                "source": "https://github.com/phpDocumentor/ReflectionCommon/tree/2.2.1"
+            },
+            "time": "2025-11-10T21:21:55+00:00"
+        },
+        {
+            "name": "phpdocumentor/type-resolver",
+            "version": "2.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/phpDocumentor/TypeResolver.git",
+                "reference": "dbe2133bb23e2e33a6834f4ed417f24a1b167769"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/phpDocumentor/TypeResolver/zipball/dbe2133bb23e2e33a6834f4ed417f24a1b167769",
+                "reference": "dbe2133bb23e2e33a6834f4ed417f24a1b167769",
+                "shasum": ""
+            },
+            "require": {
+                "doctrine/deprecations": "^1.0",
+                "php": "^7.4 || ^8.0",
+                "phpdocumentor/reflection-common": "^2.0",
+                "phpstan/phpdoc-parser": "^2.0"
+            },
+            "require-dev": {
+                "ext-tokenizer": "*",
+                "phpbench/phpbench": "^1.2",
+                "phpstan/extension-installer": "^1.4",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpunit/phpunit": "^9.5",
+                "psalm/phar": "^4"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-1.x": "1.x-dev",
+                    "dev-2.x": "2.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "phpDocumentor\\Reflection\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Mike van Riel",
+                    "email": "me@mikevanriel.com"
+                }
+            ],
+            "description": "A PSR-5 based resolver of Class names, Types and Structural Element Names",
+            "support": {
+                "issues": "https://github.com/phpDocumentor/TypeResolver/issues",
+                "source": "https://github.com/phpDocumentor/TypeResolver/tree/2.1.0"
+            },
+            "time": "2026-09-27T19:32:54+00:00"
+        },
+        {
+            "name": "phpstan/phpdoc-parser",
+            "version": "2.5.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/phpstan/phpdoc-parser.git",
+                "reference": "839c252522bb9d2be16ce89d99487d2a75eadc8e"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/phpstan/phpdoc-parser/zipball/839c252522bb9d2be16ce89d99487d2a75eadc8e",
+                "reference": "839c252522bb9d2be16ce89d99487d2a75eadc8e",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^7.4 || ^8.0"
+            },
+            "require-dev": {
+                "doctrine/annotations": "^2.0",
+                "nikic/php-parser": "^5.3.0",
+                "php-parallel-lint/php-parallel-lint": "^1.2",
+                "phpstan/extension-installer": "^1.0",
+                "phpstan/phpstan": "^2.0",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpunit/phpunit": "^9.6",
+                "symfony/process": "^5.2"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "PHPStan\\PhpDocParser\\": [
+                        "src/"
+                    ]
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "PHPDoc parser with support for nullable, intersection and generic types",
+            "support": {
+                "issues": "https://github.com/phpstan/phpdoc-parser/issues",
+                "source": "https://github.com/phpstan/phpdoc-parser/tree/2.5.1"
+            },
+            "time": "2026-11-28T13:46:42+00:00"
+        },
+        {
             "name": "promphp/prometheus_client_php",
             "version": "v2.15.1",
             "source": {
@@ -4421,8 +5607,7 @@
                 "issues": "https://github.com/PromPHP/prometheus_client_php/issues",
                 "source": "https://github.com/PromPHP/prometheus_client_php/tree/v2.15.1"
             },
-            "time": "2026-05-28T07:51:04+00:00",
-            "published-time": "2026-05-28T07:52:01+00:00"
+            "time": "2026-05-28T07:51:04+00:00"
         },
         {
             "name": "psr/cache",
@@ -4471,8 +5656,7 @@
             "support": {
                 "source": "https://github.com/php-fig/cache/tree/3.0.0"
             },
-            "time": "2021-02-03T23:26:27+00:00",
-            "published-time": "2021-02-03T23:27:34+00:00"
+            "time": "2021-02-03T23:26:27+00:00"
         },
         {
             "name": "psr/clock",
@@ -4520,8 +5704,7 @@
                 "issues": "https://github.com/php-fig/clock/issues",
                 "source": "https://github.com/php-fig/clock/tree/1.0.0"
             },
-            "time": "2022-11-25T14:36:26+00:00",
-            "published-time": "2022-11-25T14:59:22+00:00"
+            "time": "2022-11-25T14:36:26+00:00"
         },
         {
             "name": "psr/container",
@@ -4574,8 +5757,7 @@
                 "issues": "https://github.com/php-fig/container/issues",
                 "source": "https://github.com/php-fig/container/tree/2.0.2"
             },
-            "time": "2021-11-05T16:47:00+00:00",
-            "published-time": "2021-11-05T16:53:27+00:00"
+            "time": "2021-11-05T16:47:00+00:00"
         },
         {
             "name": "psr/event-dispatcher",
@@ -4625,8 +5807,7 @@
                 "issues": "https://github.com/php-fig/event-dispatcher/issues",
                 "source": "https://github.com/php-fig/event-dispatcher/tree/1.0.0"
             },
-            "time": "2019-01-08T18:20:26+00:00",
-            "published-time": "2019-03-25T15:31:44+00:00"
+            "time": "2019-01-08T18:20:26+00:00"
         },
         {
             "name": "psr/http-client",
@@ -4678,8 +5859,7 @@
             "support": {
                 "source": "https://github.com/php-fig/http-client"
             },
-            "time": "2023-09-23T14:17:50+00:00",
-            "published-time": "2023-09-23T14:18:12+00:00"
+            "time": "2023-09-23T14:17:50+00:00"
         },
         {
             "name": "psr/http-factory",
@@ -4734,8 +5914,7 @@
             "support": {
                 "source": "https://github.com/php-fig/http-factory"
             },
-            "time": "2024-04-15T12:06:14+00:00",
-            "published-time": "2024-05-10T07:32:19+00:00"
+            "time": "2024-04-15T12:06:14+00:00"
         },
         {
             "name": "psr/http-message",
@@ -4788,8 +5967,7 @@
             "support": {
                 "source": "https://github.com/php-fig/http-message/tree/2.0"
             },
-            "time": "2023-04-04T09:54:51+00:00",
-            "published-time": "2023-04-04T09:55:35+00:00"
+            "time": "2023-04-04T09:54:51+00:00"
         },
         {
             "name": "psr/log",
@@ -4839,8 +6017,7 @@
             "support": {
                 "source": "https://github.com/php-fig/log/tree/3.0.2"
             },
-            "time": "2024-09-11T13:17:53+00:00",
-            "published-time": "2024-09-11T13:21:14+00:00"
+            "time": "2024-09-11T13:17:53+00:00"
         },
         {
             "name": "ralouphie/getallheaders",
@@ -4960,8 +6137,7 @@
                 "issues": "https://github.com/ramsey/collection/issues",
                 "source": "https://github.com/ramsey/collection/tree/2.1.1"
             },
-            "time": "2025-03-22T05:38:12+00:00",
-            "published-time": "2025-03-22T05:39:22+00:00"
+            "time": "2025-03-22T05:38:12+00:00"
         },
         {
             "name": "ramsey/uuid",
@@ -5038,8 +6214,7 @@
                 "issues": "https://github.com/ramsey/uuid/issues",
                 "source": "https://github.com/ramsey/uuid/tree/4.10.0"
             },
-            "time": "2026-11-14T23:23:20+00:00",
-            "published-time": "2026-11-14T23:35:39+00:00"
+            "time": "2026-11-14T23:23:20+00:00"
         },
         {
             "name": "roadrunner-php/roadrunner-api-dto",
@@ -5553,8 +6728,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-16T12:51:10+00:00",
-            "published-time": "2026-11-25T09:31:01+00:00"
+            "time": "2026-11-16T12:51:10+00:00"
         },
         {
             "name": "symfony/cache",
@@ -5653,8 +6827,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T14:07:58+00:00",
-            "published-time": "2026-11-27T14:50:44+00:00"
+            "time": "2026-11-27T14:07:58+00:00"
         },
         {
             "name": "symfony/cache-contracts",
@@ -5734,8 +6907,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-26T07:05:14+00:00",
-            "published-time": "2026-11-04T11:25:38+00:00"
+            "time": "2026-09-26T07:05:14+00:00"
         },
         {
             "name": "symfony/clock",
@@ -5812,8 +6984,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-12T14:32:04+00:00",
-            "published-time": "2026-10-14T06:48:32+00:00"
+            "time": "2026-10-12T14:32:04+00:00"
         },
         {
             "name": "symfony/config",
@@ -5891,8 +7062,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-09T20:09:12+00:00",
-            "published-time": "2026-11-25T09:29:40+00:00"
+            "time": "2026-11-09T20:09:12+00:00"
         },
         {
             "name": "symfony/console",
@@ -5992,8 +7162,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-24T15:59:55+00:00",
-            "published-time": "2026-11-25T09:31:15+00:00"
+            "time": "2026-11-24T15:59:55+00:00"
         },
         {
             "name": "symfony/dependency-injection",
@@ -6075,8 +7244,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-25T12:51:26+00:00",
-            "published-time": "2026-11-27T14:50:54+00:00"
+            "time": "2026-11-25T12:51:26+00:00"
         },
         {
             "name": "symfony/deprecation-contracts",
@@ -6147,8 +7315,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-16T14:15:10+00:00",
-            "published-time": "2026-11-04T11:25:34+00:00"
+            "time": "2026-09-16T14:15:10+00:00"
         },
         {
             "name": "symfony/doctrine-bridge",
@@ -6253,8 +7420,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-24T18:01:43+00:00",
-            "published-time": "2026-11-25T09:30:31+00:00"
+            "time": "2026-11-24T18:01:43+00:00"
         },
         {
             "name": "symfony/doctrine-messenger",
@@ -6332,8 +7498,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-10T01:08:32+00:00",
-            "published-time": "2026-11-25T09:28:38+00:00"
+            "time": "2026-11-10T01:08:32+00:00"
         },
         {
             "name": "symfony/dotenv",
@@ -6407,8 +7572,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-07-26T10:31:34+00:00",
-            "published-time": "2026-08-30T21:43:37+00:00"
+            "time": "2026-07-26T10:31:34+00:00"
         },
         {
             "name": "symfony/error-handler",
@@ -6489,8 +7653,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-25T14:40:25+00:00",
-            "published-time": "2026-10-28T18:24:13+00:00"
+            "time": "2026-10-25T14:40:25+00:00"
         },
         {
             "name": "symfony/event-dispatcher",
@@ -6576,8 +7739,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-08-21T17:47:34+00:00",
-            "published-time": "2026-08-22T13:46:58+00:00"
+            "time": "2026-08-21T17:47:34+00:00"
         },
         {
             "name": "symfony/event-dispatcher-contracts",
@@ -6657,8 +7819,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-16T14:15:10+00:00",
-            "published-time": "2026-11-04T11:25:36+00:00"
+            "time": "2026-09-16T14:15:10+00:00"
         },
         {
             "name": "symfony/filesystem",
@@ -6729,8 +7890,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T13:27:33+00:00",
-            "published-time": "2026-11-27T14:50:03+00:00"
+            "time": "2026-11-27T13:27:33+00:00"
         },
         {
             "name": "symfony/finder",
@@ -6798,8 +7958,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T14:07:58+00:00",
-            "published-time": "2026-11-27T14:50:47+00:00"
+            "time": "2026-11-27T14:07:58+00:00"
         },
         {
             "name": "symfony/flex",
@@ -6872,8 +8031,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-29T17:24:46+00:00",
-            "published-time": "2026-10-29T17:26:51+00:00"
+            "time": "2026-10-29T17:24:46+00:00"
         },
         {
             "name": "symfony/framework-bundle",
@@ -7016,8 +8174,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-25T08:05:05+00:00",
-            "published-time": "2026-11-25T09:29:33+00:00"
+            "time": "2026-11-25T08:05:05+00:00"
         },
         {
             "name": "symfony/http-client",
@@ -7115,8 +8272,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T13:27:33+00:00",
-            "published-time": "2026-11-27T14:51:22+00:00"
+            "time": "2026-11-27T13:27:33+00:00"
         },
         {
             "name": "symfony/http-client-contracts",
@@ -7198,8 +8354,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-04T15:04:25+00:00",
-            "published-time": "2026-11-04T11:25:37+00:00"
+            "time": "2026-10-04T15:04:25+00:00"
         },
         {
             "name": "symfony/http-foundation",
@@ -7280,8 +8435,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T14:07:58+00:00",
-            "published-time": "2026-11-27T14:49:52+00:00"
+            "time": "2026-11-27T14:07:58+00:00"
         },
         {
             "name": "symfony/http-kernel",
@@ -7391,8 +8545,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T14:48:33+00:00",
-            "published-time": "2026-11-27T14:51:04+00:00"
+            "time": "2026-11-27T14:48:33+00:00"
         },
         {
             "name": "symfony/lock",
@@ -7474,8 +8627,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-23T14:59:55+00:00",
-            "published-time": "2026-11-25T09:29:09+00:00"
+            "time": "2026-11-23T14:59:55+00:00"
         },
         {
             "name": "symfony/messenger",
@@ -7567,8 +8719,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-24T15:59:55+00:00",
-            "published-time": "2026-11-25T09:28:56+00:00"
+            "time": "2026-11-24T15:59:55+00:00"
         },
         {
             "name": "symfony/monolog-bridge",
@@ -7646,8 +8797,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-21T21:11:00+00:00",
-            "published-time": "2026-10-28T18:25:25+00:00"
+            "time": "2026-10-21T21:11:00+00:00"
         },
         {
             "name": "symfony/monolog-bundle",
@@ -7726,8 +8876,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-10T19:32:07+00:00",
-            "published-time": "2026-09-12T21:35:28+00:00"
+            "time": "2026-09-10T19:32:07+00:00"
         },
         {
             "name": "symfony/password-hasher",
@@ -7800,8 +8949,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-05-29T05:06:50+00:00",
-            "published-time": "2026-05-29T08:49:53+00:00"
+            "time": "2026-05-29T05:06:50+00:00"
         },
         {
             "name": "symfony/polyfill-deepclone",
@@ -7888,8 +9036,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-14T07:17:09+00:00",
-            "published-time": "2026-10-14T09:42:25+00:00"
+            "time": "2026-10-14T07:17:09+00:00"
         },
         {
             "name": "symfony/polyfill-intl-grapheme",
@@ -7971,8 +9118,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-15T09:18:53+00:00",
-            "published-time": "2026-10-28T10:07:44+00:00"
+            "time": "2026-10-15T09:18:53+00:00"
         },
         {
             "name": "symfony/polyfill-intl-normalizer",
@@ -8057,8 +9203,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-23T22:02:09+00:00",
-            "published-time": "2026-09-30T10:23:47+00:00"
+            "time": "2026-09-23T22:02:09+00:00"
         },
         {
             "name": "symfony/polyfill-mbstring",
@@ -8143,8 +9288,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-28T09:35:49+00:00",
-            "published-time": "2026-10-28T10:07:45+00:00"
+            "time": "2026-10-28T09:35:49+00:00"
         },
         {
             "name": "symfony/polyfill-php85",
@@ -8224,8 +9368,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-30T15:20:09+00:00",
-            "published-time": "2026-11-15T14:20:22+00:00"
+            "time": "2026-10-30T15:20:09+00:00"
         },
         {
             "name": "symfony/polyfill-php86",
@@ -8305,8 +9448,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-25T15:46:47+00:00",
-            "published-time": "2026-09-30T10:23:43+00:00"
+            "time": "2026-09-25T15:46:47+00:00"
         },
         {
             "name": "symfony/polyfill-uuid",
@@ -8389,8 +9531,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-24T05:20:52+00:00",
-            "published-time": "2026-09-30T10:23:49+00:00"
+            "time": "2026-09-24T05:20:52+00:00"
         },
         {
             "name": "symfony/property-access",
@@ -8471,8 +9612,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T13:27:33+00:00",
-            "published-time": "2026-11-27T14:50:15+00:00"
+            "time": "2026-11-27T13:27:33+00:00"
         },
         {
             "name": "symfony/property-info",
@@ -8558,8 +9698,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-23T20:28:13+00:00",
-            "published-time": "2026-11-25T09:30:57+00:00"
+            "time": "2026-11-23T20:28:13+00:00"
         },
         {
             "name": "symfony/routing",
@@ -8639,8 +9778,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-24T18:01:43+00:00",
-            "published-time": "2026-11-25T09:30:48+00:00"
+            "time": "2026-11-24T18:01:43+00:00"
         },
         {
             "name": "symfony/runtime",
@@ -8724,8 +9862,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-12T16:06:25+00:00",
-            "published-time": "2026-11-25T09:30:53+00:00"
+            "time": "2026-11-12T16:06:25+00:00"
         },
         {
             "name": "symfony/security-bundle",
@@ -8827,8 +9964,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-25T08:05:05+00:00",
-            "published-time": "2026-11-25T09:29:35+00:00"
+            "time": "2026-11-25T08:05:05+00:00"
         },
         {
             "name": "symfony/security-core",
@@ -8911,8 +10047,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-25T12:51:26+00:00",
-            "published-time": "2026-11-27T14:50:28+00:00"
+            "time": "2026-11-25T12:51:26+00:00"
         },
         {
             "name": "symfony/security-csrf",
@@ -8984,8 +10119,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-05-29T05:06:50+00:00",
-            "published-time": "2026-05-29T08:52:10+00:00"
+            "time": "2026-05-29T05:06:50+00:00"
         },
         {
             "name": "symfony/security-http",
@@ -9075,8 +10209,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-24T18:01:43+00:00",
-            "published-time": "2026-11-25T09:31:16+00:00"
+            "time": "2026-11-24T18:01:43+00:00"
         },
         {
             "name": "symfony/serializer",
@@ -9175,8 +10308,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T14:07:58+00:00",
-            "published-time": "2026-11-27T14:50:29+00:00"
+            "time": "2026-11-27T14:07:58+00:00"
         },
         {
             "name": "symfony/service-contracts",
@@ -9263,8 +10395,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-20T17:38:25+00:00",
-            "published-time": "2026-11-04T11:25:33+00:00"
+            "time": "2026-10-20T17:38:25+00:00"
         },
         {
             "name": "symfony/stopwatch",
@@ -9330,8 +10461,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T13:27:33+00:00",
-            "published-time": "2026-11-27T14:50:44+00:00"
+            "time": "2026-11-27T13:27:33+00:00"
         },
         {
             "name": "symfony/string",
@@ -9421,8 +10551,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T13:27:33+00:00",
-            "published-time": "2026-11-27T14:50:30+00:00"
+            "time": "2026-11-27T13:27:33+00:00"
         },
         {
             "name": "symfony/translation-contracts",
@@ -9504,8 +10633,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-03T08:17:19+00:00",
-            "published-time": "2026-11-04T11:25:31+00:00"
+            "time": "2026-10-03T08:17:19+00:00"
         },
         {
             "name": "symfony/type-info",
@@ -9587,8 +10715,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-16T12:51:10+00:00",
-            "published-time": "2026-11-25T09:30:22+00:00"
+            "time": "2026-11-16T12:51:10+00:00"
         },
         {
             "name": "symfony/uid",
@@ -9666,8 +10793,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-12T14:32:04+00:00",
-            "published-time": "2026-10-14T06:48:53+00:00"
+            "time": "2026-10-12T14:32:04+00:00"
         },
         {
             "name": "symfony/validator",
@@ -9764,8 +10890,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-25T12:51:26+00:00",
-            "published-time": "2026-11-27T14:50:56+00:00"
+            "time": "2026-11-25T12:51:26+00:00"
         },
         {
             "name": "symfony/var-dumper",
@@ -9852,8 +10977,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-12T10:29:11+00:00",
-            "published-time": "2026-11-25T09:30:09+00:00"
+            "time": "2026-11-12T10:29:11+00:00"
         },
         {
             "name": "symfony/var-exporter",
@@ -9936,8 +11060,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-22T14:30:01+00:00",
-            "published-time": "2026-10-28T18:24:08+00:00"
+            "time": "2026-10-22T14:30:01+00:00"
         },
         {
             "name": "symfony/yaml",
@@ -10013,8 +11136,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T13:27:33+00:00",
-            "published-time": "2026-11-27T14:50:18+00:00"
+            "time": "2026-11-27T13:27:33+00:00"
         },
         {
             "name": "tbachert/spi",
@@ -10066,8 +11188,7 @@
                 "issues": "https://github.com/Nevay/spi/issues",
                 "source": "https://github.com/Nevay/spi/tree/v1.0.5"
             },
-            "time": "2025-06-29T15:42:06+00:00",
-            "published-time": "2025-06-30T18:37:38+00:00"
+            "time": "2025-06-29T15:42:06+00:00"
         },
         {
             "name": "webmozart/assert",
@@ -12391,8 +13512,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T14:07:58+00:00",
-            "published-time": "2026-11-27T14:50:01+00:00"
+            "time": "2026-11-27T14:07:58+00:00"
         },
         {
             "name": "symfony/dom-crawler",
@@ -12462,8 +13582,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-25T14:40:25+00:00",
-            "published-time": "2026-10-28T18:24:41+00:00"
+            "time": "2026-10-25T14:40:25+00:00"
         },
         {
             "name": "theseer/tokenizer",
@@ -12527,5 +13646,5 @@
         "ext-iconv": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }

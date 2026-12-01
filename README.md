@@ -18,7 +18,7 @@ client ──HTTP──▶ gateway ──HTTP──▶ orders ──AMQP: Proces
 
 | Service | What it does | Processes |
 |---|---|---|
-| `gateway` | Public `POST /orders` and `GET /orders/{id}`. Proxies to orders and makes `POST` idempotent through the `Idempotency-Key` header, using a Redis cache and a Redis lock. | RoadRunner |
+| `gateway` | Public `POST /orders`, `GET /orders/{id}` and `GET /orders/by-vat/{vatNumber}`. Proxies to orders and makes `POST` idempotent through the `Idempotency-Key` header, using a Redis cache and a Redis lock. | RoadRunner |
 | `orders` | Stores the order as `pending`, then sends `ProcessPayment` and indexes the order in Elasticsearch through FOSElasticaBundle. Applies `PaymentProcessed` and moves the order to `paid` or `declined`. | RoadRunner + `messenger:consume payment_processed`; one-shots `orders-migrate` (schema) and `orders-search-index` (Elasticsearch index) before start |
 | `billing` | Records the payment. Amounts above `BILLING_DECLINE_ABOVE` (100000) are declined. Runs the Scheduler task `ReconcilePayments` every 15 seconds. | RoadRunner (service routes) + `messenger:consume process_payment` + `billing-scheduler` (`messenger:consume scheduler_billing`) |
 
@@ -119,6 +119,62 @@ requests and healthcheck-bundle adds `Elastica connection (fos_elastica.client.d
 creates and serves orders without Elasticsearch, so the check is `non_critical`: the `@chaos` scenario stops
 Elasticsearch and expects orders to stay ready with a warning, accept orders, and pass the check again after
 the restart. The index holds the order as it was created; a document whose indexing failed is not re-indexed.
+
+## Value objects
+
+The [msstc4php](https://github.com/msstc4php) value objects type the optional parts of an order. `POST /orders`
+still takes `{"amount": 5000}` alone (EUR); every other block is optional:
+
+```bash
+curl -s -XPOST localhost:8080/orders -H 'Content-Type: application/json' -d '{
+  "amount": 1999,
+  "currency": "PLN",
+  "buyer": {"email": "buyer@example.com", "country": "DE", "vatNumber": "de 123 456 789",
+            "contactName": {"family": "O'"'"'Brien", "given": "Siân"}},
+  "items": [{"gtin": "4006381333931", "quantity": 2}, {"isbn": "978-0-306-40615-7", "quantity": 1}],
+  "payment": {"iban": "DE89 3704 0044 0532 0130 00", "bic": "COBADEFFXXX"}
+}'
+curl -s localhost:8080/orders/by-vat/DE123456789
+```
+
+The answer shows every value in its canonical form (`"vatNumber": "DE123456789"`, `"iban": "DE89370400440532013000"`,
+`"isbn": "9780306406157"`, the contact name with its ICAO Latin form `OBRIEN<<SIAN`). `payment` is either a bank account
+(`iban`, optional `bic`) or `{"cardNumber": "4111 1111 1111 1111"}`; an item has exactly one of `gtin` and `isbn`.
+
+| Package | Value objects | Where |
+|---|---|---|
+| [vo-base](https://github.com/msstc4php/vo-base) | `CurrencyCode`, `CountryCode`, `EmailAddress`, `Iban`, `Bic` | orders: input, entity, messages; billing: messages, `Payment` |
+| [vo-base-bundle](https://github.com/msstc4php/vo-base-bundle) 2.x | serializer normalizer, route argument resolver, Doctrine type registration, `codec_providers` | orders, billing (`config/bundles.php`; orders' `msstc4php_vo_base.yaml` adds the vo-documents codecs) |
+| [vo-base-doctrine](https://github.com/msstc4php/vo-base-doctrine) | types `vo_email_address`, `vo_iban`, `vo_bic`; the `MoneyAmount` embeddable (minor units + currency) | orders: buyer e-mail, bank account, `Order::total()`; billing: `Payment` amount as `amount_minor_units` + `amount_currency` |
+| [vo-organisations](https://github.com/msstc4php/vo-organisations) (+ `-doctrine`) | `EU\VatNumber`, type `org_eu_vat_number` | orders: buyer VAT number, indexed column, `GET /orders/by-vat/{vatNumber}` |
+| [vo-documents](https://github.com/msstc4php/vo-documents) (+ `-doctrine`) | `Name\GB\PersonName` (composite, payload `{family, given, latinOverride}`), type `vod_gb_person_name` | orders: buyer contact name, read through `MSSTC4PHP\ValueObject\Documents\Codecs` |
+| [vo-gs1](https://github.com/msstc4php/vo-gs1) (+ `-doctrine`) | `Key\Gtin`, type `gs1_gtin` | orders: `order_items.gtin` |
+| [vo-identifiers](https://github.com/msstc4php/vo-identifiers) (+ `-doctrine`) | `Publication\Isbn`, type `id_isbn` | orders: `order_items.isbn` |
+| [vo-finance](https://github.com/msstc4php/vo-finance) (+ `-doctrine`) | `Card\PaymentCardNumber` (input only, `masked()`), `Reference\CreditorReference`, type `fin_creditor_reference` | orders: card input; billing issues an ISO 11649 reference for an approved bank-account payment, both apps store it |
+
+The four mechanisms of vo-base-bundle in use:
+
+- **Request payload.** The `Input` of the create Action types its fields with the value objects; behind
+  `#[MapRequestPayload]` the bundle's normalizer builds them. An invalid value is a 422 that names the property
+  (`buyer.vatNumber: This value should be of type string.`) and never the value: orders drops each violation's
+  `parameters` and `hint`, where Symfony and the value object would quote it (`InputFreeProblemNormalizer`).
+- **Doctrine types.** The bundle registers the types of every installed `-doctrine` package; the entities map their
+  columns with them, items are their own entity (`order_items`). Migrations `Version20261201060000` in orders and
+  billing.
+- **Messenger.** `ProcessPayment` carries `CurrencyCode`, `Iban`, `Bic` and the masked card, `PaymentProcessed` the
+  `CreditorReference`; the `symfony_serializer` transport writes their canonical strings and the bundle's normalizer
+  rebuilds them on the other side. A message without the new fields still decodes (EUR, no instrument).
+- **Route arguments.** `GET /orders/by-vat/{vatNumber}` in orders takes an `EU\VatNumber` argument; the bundle's
+  resolver builds it from the path, an invalid one is a 404 that does not quote it. The gateway forwards the segment
+  as given.
+
+A card number is only ever an `Input` field: the order, the database, the AMQP message, billing, the Elasticsearch
+document and every answer hold `masked()` (`411111******1111`). The Elasticsearch document adds the canonical
+`currency`, `buyerCountry`, `buyerVatNumber`, `items` (nested) and `paymentMethod`; the buyer's e-mail, name and IBAN
+stay out of the index. An `orders` index created before this mapping maps the new fields dynamically (`items` as an
+object, not nested) until `make down`. vo-base and vo-finance need `ext-bcmath`, which the image now installs.
+`make demo-traffic` sends the blocks with every third order (a bank account and a card in turn) and an invalid VAT
+number with every eleventh; e2e `value_objects.feature` covers the round trip.
 
 ## SLOs
 

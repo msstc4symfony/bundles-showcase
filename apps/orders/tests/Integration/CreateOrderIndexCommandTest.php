@@ -26,6 +26,16 @@ final class CreateOrderIndexCommandTest extends KernelTestCase
                     'status' => ['type' => 'keyword'],
                     'amount' => ['type' => 'scaled_float', 'scaling_factor' => 100],
                     'createdAt' => ['type' => 'date'],
+                    'currency' => ['type' => 'keyword'],
+                    'buyerCountry' => ['type' => 'keyword'],
+                    'buyerVatNumber' => ['type' => 'keyword'],
+                    'items' => ['type' => 'nested', 'properties' => [
+                        'gtin' => ['type' => 'keyword'],
+                        'isbn' => ['type' => 'keyword'],
+                        'quantity' => ['type' => 'integer'],
+                    ]],
+                    'paymentMethod' => ['type' => 'keyword'],
+                    'maskedCard' => ['type' => 'keyword', 'index' => false],
                 ], $mapping['mappings']['properties'] ?? null);
 
                 return true;

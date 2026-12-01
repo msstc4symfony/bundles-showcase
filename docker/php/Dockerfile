@@ -6,7 +6,7 @@ FROM prom/prometheus:v3.15.0 AS prometheus
 FROM php:8.5.13-cli AS runtime
 COPY --from=extension-installer /usr/bin/install-php-extensions /usr/local/bin/
 # The installer removes build-only packages (-dev headers, compilers) after compiling.
-RUN install-php-extensions redis-6.3.0 amqp-2.2.0 pdo_pgsql intl opcache sockets \
+RUN install-php-extensions redis-6.3.0 amqp-2.2.0 pdo_pgsql intl opcache sockets bcmath \
     && rm /usr/local/bin/install-php-extensions
 RUN printf 'date.timezone=UTC\nopcache.enable_cli=1\n' > /usr/local/etc/php/conf.d/showcase.ini
 COPY --from=roadrunner /usr/bin/rr /usr/local/bin/rr

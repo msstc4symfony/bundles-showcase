@@ -60,6 +60,13 @@ final readonly class OrdersController
         return $this->mirror(fn (): OrdersResponse => $this->orders->show($id));
     }
 
+    #[Route('/orders/by-vat/{vatNumber}', name: 'gateway_orders_by_vat_number', methods: ['GET'])]
+    #[IgnoreMonitoring(reason: 'Read-through proxy of orders; the showcase declares SLOs on writes')]
+    public function byVatNumber(string $vatNumber): Response
+    {
+        return $this->mirror(fn (): OrdersResponse => $this->orders->byVatNumber($vatNumber));
+    }
+
     /**
      * @param Closure(): OrdersResponse $call
      */

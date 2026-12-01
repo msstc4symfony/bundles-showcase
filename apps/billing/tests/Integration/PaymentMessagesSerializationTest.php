@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Integration;
+
+use App\Message\PaymentProcessed;
+use App\Message\ProcessPayment;
+use MSSTC4PHP\ValueObject\Finance\Bic;
+use MSSTC4PHP\ValueObject\Finance\Iban;
+use MSSTC4PHP\ValueObject\Financial\Reference\CreditorReference;
+use MSSTC4PHP\ValueObject\I18n\CurrencyCode;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\Transport\Serialization\SerializerInterface;
+
+/**
+ * The wire form of the AMQP messages, through the serializer of the symfony_serializer transport. orders'
+ * PaymentMessagesSerializationTest holds the same bodies: change both together.
+ */
+final class PaymentMessagesSerializationTest extends KernelTestCase
+{
+    private const string PROCESS_PAYMENT = '{"orderId":"0190e0f6-0000-7000-8000-000000000001","amount":1999,"currency":"PLN","iban":"DE89370400440532013000","bic":"COBADEFFXXX","maskedCard":null}';
+
+    private const string PAYMENT_PROCESSED = '{"orderId":"0190e0f6-0000-7000-8000-000000000001","approved":true,"reference":"RF18539007547034"}';
+
+    public function testProcessPaymentFromOrdersRebuildsTheMoneyAndTheBankAccount(): void
+    {
+        $message = $this->transportSerializer()->decode(['body' => self::PROCESS_PAYMENT, 'headers' => ['type' => ProcessPayment::class]])->getMessage();
+
+        self::assertEquals(
+            new ProcessPayment('0190e0f6-0000-7000-8000-000000000001', 1999, CurrencyCode::PLN, Iban::from('DE89370400440532013000'), Bic::from('COBADEFFXXX')),
+            $message,
+        );
+        self::assertInstanceOf(ProcessPayment::class, $message);
+        self::assertSame('19.99', $message->money()->toDecimalString());
+    }
+
+    public function testAMessageOfAnOlderOrdersDecodesAsEuroWithoutAnInstrument(): void
+    {
+        $message = $this->transportSerializer()->decode([
+            'body' => '{"orderId":"0190e0f6-0000-7000-8000-000000000001","amount":5000}',
+            'headers' => ['type' => ProcessPayment::class],
+        ])->getMessage();
+
+        self::assertEquals(new ProcessPayment('0190e0f6-0000-7000-8000-000000000001', 5000), $message);
+    }
+
+    public function testPaymentProcessedCarriesTheCreditorReferenceInItsCanonicalForm(): void
+    {
+        $message = new PaymentProcessed('0190e0f6-0000-7000-8000-000000000001', true, CreditorReference::fromParts('5390 0754 7034'));
+
+        $encoded = $this->transportSerializer()->encode(new Envelope($message));
+
+        self::assertSame(self::PAYMENT_PROCESSED, $encoded['body']);
+        self::assertEquals($message, $this->transportSerializer()->decode($encoded)->getMessage());
+    }
+
+    private function transportSerializer(): SerializerInterface
+    {
+        // The transports' default_serializer; the in-memory test transports do not serialize.
+        $serializer = self::getContainer()->get('messenger.default_serializer');
+        self::assertInstanceOf(SerializerInterface::class, $serializer);
+
+        return $serializer;
+    }
+}

@@ -15,7 +15,7 @@ final class OutputLogBuilderTest extends TestCase
     public function testLogsTheCreatedOrder(): void
     {
         $builder = new OutputLogBuilder();
-        $output = new Output(new OrderView('0190e0f6-0000-7000-8000-000000000001', 'pending', 150));
+        $output = new Output(new OrderView('0190e0f6-0000-7000-8000-000000000001', 'pending', 150, 'EUR', null, [], null));
 
         self::assertTrue($builder->supports($output));
         self::assertSame(

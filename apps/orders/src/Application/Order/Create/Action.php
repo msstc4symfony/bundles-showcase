@@ -9,6 +9,7 @@ use App\Message\ProcessPayment;
 use App\Order\OrderView;
 use App\Search\OrderIndex;
 use Doctrine\ORM\EntityManagerInterface;
+use MSSTC4PHP\ValueObject\I18n\CurrencyCode;
 use Msstc4Symfony\LogicBundle\Application\Action\ActionInterface;
 use Msstc4Symfony\SloBundle\Application\Attribute\Availability;
 use Msstc4Symfony\SloBundle\Application\Attribute\Latency;
@@ -31,9 +32,18 @@ final readonly class Action implements ActionInterface
 
     public function __invoke(Input $input): Output
     {
-        // Already validated by the input constraints; the assertion narrows mixed to int.
+        // Already validated by the input constraints; the assertions narrow mixed to int.
         Assert::integer($input->amount);
-        $order = new Order($input->amount);
+        $order = new Order(
+            $input->amount,
+            $input->currency ?? CurrencyCode::EUR,
+            $input->buyer?->toBuyer(),
+            $input->payment?->instrument(),
+        );
+        foreach ($input->items as $item) {
+            Assert::integer($item->quantity);
+            $order->addItem($item->product(), $item->quantity);
+        }
 
         // Flush before dispatch so a database error never publishes a payment for a missing order;
         // a failed AMQP send still rolls the order back.
@@ -41,7 +51,7 @@ final readonly class Action implements ActionInterface
             $this->entityManager->persist($order);
             $this->entityManager->flush();
 
-            $this->bus->dispatch(new ProcessPayment($order->id(), $order->amount()));
+            $this->bus->dispatch(ProcessPayment::of($order));
         });
 
         // After the commit: the search index is a projection and must never hold an order the database rolled back.

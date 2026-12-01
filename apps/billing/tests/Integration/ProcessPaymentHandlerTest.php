@@ -4,10 +4,16 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration;
 
+use App\Entity\Payment;
 use App\Message\PaymentProcessed;
 use App\Message\ProcessPayment;
 use App\MessageHandler\ProcessPaymentHandler;
 use App\Repository\PaymentRepository;
+use MSSTC4PHP\ValueObject\Doctrine\Orm\Embeddable\MoneyAmount;
+use MSSTC4PHP\ValueObject\Finance\Bic;
+use MSSTC4PHP\ValueObject\Finance\Iban;
+use MSSTC4PHP\ValueObject\Financial\Reference\CreditorReference;
+use MSSTC4PHP\ValueObject\I18n\CurrencyCode;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
@@ -46,6 +52,45 @@ final class ProcessPaymentHandlerTest extends KernelTestCase
         self::assertSame(1, $payments->count(['orderId' => $orderId]));
         // A redelivery still answers, so orders is not left pending.
         self::assertEquals([new PaymentProcessed($orderId, true), new PaymentProcessed($orderId, true)], $this->replies());
+    }
+
+    public function testStoresTheMoneyAndTheBankAccountAndAnswersWithACreditorReference(): void
+    {
+        $orderId = Uuid::v7()->toRfc4122();
+
+        $this->handler()(new ProcessPayment($orderId, 1999, CurrencyCode::PLN, Iban::from('DE89370400440532013000'), Bic::from('COBADEFFXXX')));
+
+        $payment = $this->payments()->findOneByOrderId($orderId);
+        self::assertInstanceOf(Payment::class, $payment);
+        self::assertTrue($payment->amount()->equals(new MoneyAmount(1999, CurrencyCode::PLN)));
+        self::assertSame('DE89370400440532013000', $payment->iban()?->value);
+        self::assertSame('COBADEFFXXX', $payment->bic()?->value);
+        self::assertNull($payment->maskedCard());
+        $reference = $payment->reference();
+        self::assertInstanceOf(CreditorReference::class, $reference);
+        self::assertSame(strtoupper(substr(str_replace('-', '', $orderId), -21)), $reference->body());
+        self::assertEquals([new PaymentProcessed($orderId, true, $reference)], $this->replies());
+    }
+
+    public function testStoresAMaskedCardWithoutAReference(): void
+    {
+        $orderId = Uuid::v7()->toRfc4122();
+
+        $this->handler()(new ProcessPayment($orderId, 5000, maskedCard: '411111******1111'));
+
+        $payment = $this->payments()->findOneByOrderId($orderId);
+        self::assertInstanceOf(Payment::class, $payment);
+        self::assertSame('411111******1111', $payment->maskedCard());
+        self::assertNull($payment->iban());
+        self::assertEquals([new PaymentProcessed($orderId, true)], $this->replies());
+    }
+
+    private function payments(): PaymentRepository
+    {
+        $payments = self::getContainer()->get(PaymentRepository::class);
+        self::assertInstanceOf(PaymentRepository::class, $payments);
+
+        return $payments;
     }
 
     private function handler(): ProcessPaymentHandler
