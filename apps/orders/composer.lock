@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "465c130f3a264f4788f0973b7e4edeae",
+    "content-hash": "a596b105281ae6fdb105d425ebb5ced3",
     "packages": [
         {
             "name": "baldinof/roadrunner-bundle",
@@ -2127,16 +2127,16 @@
         },
         {
             "name": "msstc4php/vo-base-bundle",
-            "version": "v2.3.0",
+            "version": "v2.3.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/msstc4php/vo-base-bundle.git",
-                "reference": "18a89c91cac107753dbe4802af1e225d18150bff"
+                "reference": "9164bb7c79a04f4248df9b904943a3b909072f34"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/msstc4php/vo-base-bundle/zipball/18a89c91cac107753dbe4802af1e225d18150bff",
-                "reference": "18a89c91cac107753dbe4802af1e225d18150bff",
+                "url": "https://api.github.com/repos/msstc4php/vo-base-bundle/zipball/9164bb7c79a04f4248df9b904943a3b909072f34",
+                "reference": "9164bb7c79a04f4248df9b904943a3b909072f34",
                 "shasum": ""
             },
             "require": {
@@ -2211,9 +2211,9 @@
             ],
             "support": {
                 "issues": "https://github.com/msstc4php/vo-base-bundle/issues",
-                "source": "https://github.com/msstc4php/vo-base-bundle/tree/v2.3.0"
+                "source": "https://github.com/msstc4php/vo-base-bundle/tree/v2.3.1"
             },
-            "time": "2026-12-01T04:46:41+00:00"
+            "time": "2026-12-01T07:45:12+00:00"
         },
         {
             "name": "msstc4php/vo-base-doctrine",
