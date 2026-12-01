@@ -15,6 +15,7 @@ use App\E2e\Context\SloContext;
 use App\E2e\Context\SteadyScrapesContext;
 use App\E2e\Context\TraceExportContext;
 use App\E2e\Context\TracingContext;
+use App\E2e\Context\ValueObjectContext;
 use App\E2e\Context\WorkerResetContext;
 use Behat\Config\Config;
 use Behat\Config\Profile;
@@ -24,5 +25,5 @@ return new Config()
     ->withProfile(new Profile('default')
         ->withSuite(new Suite('showcase')
             ->withPaths('%paths.base%/features')
-            ->withContexts(OrderContext::class, IdempotencyContext::class, TracingContext::class, WorkerResetContext::class, MetricsContext::class, HealthContext::class, ProfilingContext::class, TraceExportContext::class, SamplingContext::class, SloContext::class, SteadyScrapesContext::class, AlertingContext::class, SchedulerContext::class, ConsoleContext::class)))
+            ->withContexts(OrderContext::class, IdempotencyContext::class, TracingContext::class, WorkerResetContext::class, MetricsContext::class, HealthContext::class, ProfilingContext::class, TraceExportContext::class, SamplingContext::class, SloContext::class, SteadyScrapesContext::class, AlertingContext::class, SchedulerContext::class, ConsoleContext::class, ValueObjectContext::class)))
 ;

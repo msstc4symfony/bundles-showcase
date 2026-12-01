@@ -10,6 +10,16 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 use Webmozart\Assert\Assert;
 
+/**
+ * The optional value-object blocks of POST /orders, in their wire form.
+ *
+ * @phpstan-type OrderDetails array{
+ *     currency?: non-empty-string,
+ *     buyer?: array{email?: string, country?: string, vatNumber?: string, contactName?: array{family: string, given?: string}},
+ *     items?: list<array{gtin?: string, isbn?: string, quantity: int}>,
+ *     payment?: array{iban: string, bic?: string}|array{cardNumber: string},
+ * }
+ */
 final readonly class GatewayClient
 {
     private HttpClientInterface $http;
@@ -24,14 +34,23 @@ final readonly class GatewayClient
     /**
      * @param non-empty-string|null $idempotencyKey
      * @param array<string, string> $headers
+     * @param OrderDetails $details
      */
-    public function createOrder(int $amount, ?string $idempotencyKey = null, array $headers = []): GatewayResponse
+    public function createOrder(int $amount, ?string $idempotencyKey = null, array $headers = [], array $details = []): GatewayResponse
     {
         if ($idempotencyKey !== null) {
             $headers['Idempotency-Key'] = $idempotencyKey;
         }
 
-        return $this->read($this->http->request('POST', '/orders', ['json' => ['amount' => $amount], 'headers' => $headers]));
+        return $this->read($this->http->request('POST', '/orders', ['json' => ['amount' => $amount] + $details, 'headers' => $headers]));
+    }
+
+    /**
+     * Passed as given (one encoded path segment): orders decides whether it is a VAT number.
+     */
+    public function ordersByVatNumber(string $vatNumber): GatewayResponse
+    {
+        return $this->read($this->http->request('GET', '/orders/by-vat/' . rawurlencode($vatNumber)));
     }
 
     /**
@@ -98,6 +117,6 @@ final readonly class GatewayClient
             }
         }
 
-        return new GatewayResponse($response->getStatusCode(), $body, $response->getHeaders(false));
+        return new GatewayResponse($response->getStatusCode(), $body, $response->getHeaders(false), $content);
     }
 }

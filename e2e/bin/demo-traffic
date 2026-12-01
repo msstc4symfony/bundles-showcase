@@ -3,6 +3,7 @@
 
 declare(strict_types=1);
 
+use App\E2e\Client\DemoOrderDetails;
 use App\E2e\Client\GatewayClient;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
@@ -29,7 +30,7 @@ for ($i = 1; $i <= ORDERS; ++$i) {
     $key = $keys !== [] && random_int(1, 6) === 1 ? $keys[array_rand($keys)] : bin2hex(random_bytes(8));
     $keys[] = $key;
 
-    $status = $gateway->createOrder($amount, $key, $headers)->status;
+    $status = $gateway->createOrder($amount, $key, $headers, DemoOrderDetails::of($i))->status;
     $statuses[$status] = ($statuses[$status] ?? 0) + 1;
     usleep(1_000_000);
 }

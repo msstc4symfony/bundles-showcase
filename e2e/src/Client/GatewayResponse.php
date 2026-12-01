@@ -11,11 +11,13 @@ final readonly class GatewayResponse
     /**
      * @param array<string, mixed> $body decoded JSON; empty when the body is not a JSON object
      * @param array<string, list<string>> $headers lower-cased names
+     * @param string $content the body as received
      */
     public function __construct(
         public int $status,
         public array $body,
         public array $headers,
+        public string $content = '',
     ) {
     }
 
