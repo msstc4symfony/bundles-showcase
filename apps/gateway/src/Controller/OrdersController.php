@@ -27,6 +27,8 @@ use Symfony\Component\Routing\Requirement\Requirement;
 #[AsController]
 final readonly class OrdersController
 {
+    private const string VAT_NUMBER = '[A-Za-z]{2}[A-Za-z0-9 .\-]{2,30}';
+
     public function __construct(
         private OrdersClient $orders,
         private IdempotencyStore $idempotency,
@@ -60,7 +62,11 @@ final readonly class OrdersController
         return $this->mirror(fn (): OrdersResponse => $this->orders->show($id));
     }
 
-    #[Route('/orders/by-vat/{vatNumber}', name: 'gateway_orders_by_vat_number', methods: ['GET'])]
+    /**
+     * The requirement is the shape of an EU VAT number as orders accepts it (two letters, then letters, digits and the
+     * separators it strips); it keeps dot segments such as ".." from turning the upstream path into another route.
+     */
+    #[Route('/orders/by-vat/{vatNumber}', name: 'gateway_orders_by_vat_number', requirements: ['vatNumber' => self::VAT_NUMBER], methods: ['GET'])]
     #[IgnoreMonitoring(reason: 'Read-through proxy of orders; the showcase declares SLOs on writes')]
     public function byVatNumber(string $vatNumber): Response
     {

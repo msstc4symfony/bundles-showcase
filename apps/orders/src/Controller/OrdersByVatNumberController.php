@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Order\OrderView;
+use App\Order\OrderSummaryView;
 use App\Repository\OrderRepository;
 use MSSTC4PHP\ValueObject\Organisations\EU\VatNumber;
 use Msstc4Symfony\SloBundle\Application\Attribute\IgnoreMonitoring;
@@ -29,7 +29,7 @@ final readonly class OrdersByVatNumberController
     {
         return new JsonResponse([
             'vatNumber' => $vatNumber->value,
-            'orders' => array_map(OrderView::of(...), $this->orders->findByBuyerVatNumber($vatNumber)),
+            'orders' => array_map(OrderSummaryView::of(...), $this->orders->findByBuyerVatNumber($vatNumber)),
         ]);
     }
 }

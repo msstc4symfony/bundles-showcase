@@ -34,12 +34,24 @@
   `vendor/msstc4php/vo-base-doctrine/src/Orm/Embeddable`.
 - **`ext-bcmath`** обязателен для vo-base и vo-finance: добавлен в `docker/php/Dockerfile` и в `extensions` CI.
 - Ошибка денормализации (неверный VO) обрывает обработку до валидатора: в 422 только ошибки типов, проверки
-  `Assert\IsTrue` (`items[0].oneProduct`, `payment.oneInstrument`, `minorUnits`) появятся только когда все VO валидны.
-- Валюты без ISO minor units (исторические `XEU`, `BEC` …) отвергает `MoneyAmount`; `Input::hasMinorUnits()` превращает
+  `Assert\IsTrue` (`items[0].oneProduct`, `payment.oneInstrument`) и `Callback` на `currency` появятся только когда все VO валидны.
+- Валюты без ISO minor units (исторические `XEU`, `BEC` …) отвергает `MoneyAmount`; `Input::validateCurrency()` (violation на `currency`) превращает
   это в 422 вместо 500.
 - Composer 2.10 (локальный) при `require` выкидывает `published-time` из lock-файла; в lock вернули значения из HEAD
   для неизменённых пакетов (у новых msstc4php-пакетов поля нет — его допишет composer 2.11 при следующем `update`).
 - Индекс ES, созданный до новой схемы, получит `items` как object (dynamic mapping), не nested — до `make down`.
+
+## Приватность ответов (fix round 1)
+
+- IBAN в ответах API только `maskedIban` (последние 4), как карта; в БД и в AMQP (billing) — полный.
+- `GET /orders/by-vat/{vatNumber}` отдаёт `OrderSummaryView` (`id, status, amount, currency, createdAt`): VAT публичен,
+  иначе это IDOR на e-mail/имя/IBAN. Позиции не читаются, N+1 по items нет.
+- gateway: ключ и тело запроса в Redis — только `hash_hmac('sha256', …, IDEMPOTENCY_FINGERPRINT_KEY)` (≥ 32 символов,
+  `.env`/`.env.test`/compose); префикс `idempotency_v3_`, старые v2-записи с голым sha256 не читаются.
+- Маршрут gateway by-vat с requirement `[A-Za-z]{2}[A-Za-z0-9 .\-]{2,30}`: без него `..` превращался в `GET /orders/`.
+- 422: декоратор вычищает только `hint` и `{{ value }}`, остальные `parameters` остаются.
+- Порог отказа billing (`BILLING_DECLINE_ABOVE`) — в minor units валюты заказа.
+- Выкатка: сначала billing, потом orders (старый billing проигнорирует `currency` и запишет PLN как EUR).
 
 ## Тесты без Postgres
 

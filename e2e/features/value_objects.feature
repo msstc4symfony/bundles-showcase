@@ -13,6 +13,7 @@ Feature: Value objects
   Scenario: An invalid VAT number is rejected without being echoed
     When I create an order for a buyer with VAT number "DE12345"
     Then the response status is 422
+    And the violation is on "buyer.vatNumber"
     And the response does not contain "DE12345"
 
   Scenario: Orders are found by the buyer's VAT number through the gateway

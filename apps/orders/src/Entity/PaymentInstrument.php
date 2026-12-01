@@ -14,11 +14,13 @@ use MSSTC4PHP\ValueObject\Financial\Card\PaymentCardNumber;
 
 /**
  * How the buyer pays: a bank account (IBAN, optional BIC) or a card. A card number is never kept: only its masked
- * form, which is all that is stored, sent to billing and shown.
+ * form, which is all that is stored, sent to billing and shown. The IBAN is stored and sent to billing, but shown masked.
  */
 #[ORM\Embeddable]
 final readonly class PaymentInstrument
 {
+    private const int VISIBLE_IBAN_CHARACTERS = 4;
+
     private function __construct(
         #[ORM\Column(type: IbanType::NAME, nullable: true)]
         public ?Iban $iban,
@@ -42,6 +44,20 @@ final readonly class PaymentInstrument
     public static function none(): self
     {
         return new self(null, null, null);
+    }
+
+    /**
+     * The IBAN as answers show it: only the last four characters, like a card.
+     */
+    public function maskedIban(): ?string
+    {
+        if (!$this->iban instanceof Iban) {
+            return null;
+        }
+
+        $iban = $this->iban->value;
+
+        return str_repeat('*', \strlen($iban) - self::VISIBLE_IBAN_CHARACTERS) . substr($iban, -self::VISIBLE_IBAN_CHARACTERS);
     }
 
     public function isNone(): bool

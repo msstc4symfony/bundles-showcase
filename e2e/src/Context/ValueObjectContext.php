@@ -20,7 +20,7 @@ use Webmozart\Assert\Assert;
  */
 final class ValueObjectContext implements Context
 {
-    private const string IBAN = 'DE89370400440532013000';
+    private const string MASKED_IBAN = '******************3000';
 
     private OrderContext $orders;
 
@@ -90,6 +90,17 @@ final class ValueObjectContext implements Context
         Assert::notContains($this->orders->scenario->lastResponse()->content, $text);
     }
 
+    #[Then('the violation is on :propertyPath')]
+    public function theViolationIsOn(string $propertyPath): void
+    {
+        $violations = $this->orders->scenario->lastResponse()->body['violations'] ?? null;
+        Assert::isList($violations);
+        Assert::same(
+            array_map(static fn (mixed $violation): mixed => \is_array($violation) ? $violation['propertyPath'] ?? null : null, $violations),
+            [$propertyPath],
+        );
+    }
+
     #[Then('the order shows the buyer, the items and the bank account in canonical form')]
     public function theOrderShowsTheValueObjectsInCanonicalForm(): void
     {
@@ -105,7 +116,7 @@ final class ValueObjectContext implements Context
             ['gtin' => '4006381333931', 'isbn' => null, 'quantity' => 2],
             ['gtin' => null, 'isbn' => '9780306406157', 'quantity' => 1],
         ]);
-        Assert::same($body['payment'] ?? null, ['method' => 'bank_account', 'iban' => self::IBAN, 'bic' => 'COBADEFFXXX', 'maskedCard' => null, 'reference' => null]);
+        Assert::same($body['payment'] ?? null, ['method' => 'bank_account', 'maskedIban' => self::MASKED_IBAN, 'bic' => 'COBADEFFXXX', 'maskedCard' => null, 'reference' => null]);
     }
 
     /**

@@ -15,12 +15,14 @@ use Symfony\Component\Serializer\SerializerInterface;
 
 /**
  * A 422 names the property and the rule, never the rejected input: Symfony puts the value into a violation's
- * parameters ({{ value }}) and the value object's message into "hint", and value-object messages may quote the
- * input. Both are dropped from every violation.
+ * parameters ({{ value }}) and the value object's message into the "hint" parameter, and value-object messages may
+ * quote the input. Those two are dropped from every violation; the other parameters ({{ limit }}, {{ type }}…) stay.
  */
 #[AsDecorator('serializer.normalizer.problem')]
 final readonly class InputFreeProblemNormalizer implements NormalizerInterface, SerializerAwareInterface
 {
+    private const array INPUT_PARAMETERS = ['hint' => true, '{{ value }}' => true];
+
     public function __construct(
         #[AutowireDecorated]
         private NormalizerInterface $inner,
@@ -51,10 +53,7 @@ final readonly class InputFreeProblemNormalizer implements NormalizerInterface, 
             return $problem;
         }
 
-        $problem['violations'] = array_map(
-            static fn (mixed $violation): mixed => \is_array($violation) ? array_diff_key($violation, ['parameters' => true, 'hint' => true]) : $violation,
-            $problem['violations'],
-        );
+        $problem['violations'] = array_map($this->withoutInput(...), $problem['violations']);
 
         return $problem;
     }
@@ -75,5 +74,19 @@ final readonly class InputFreeProblemNormalizer implements NormalizerInterface, 
     public function getSupportedTypes(?string $format): array
     {
         return [FlattenException::class => true];
+    }
+
+    private function withoutInput(mixed $violation): mixed
+    {
+        if (!\is_array($violation)) {
+            return $violation;
+        }
+
+        unset($violation['hint']);
+        if (\is_array($violation['parameters'] ?? null)) {
+            $violation['parameters'] = array_diff_key($violation['parameters'], self::INPUT_PARAMETERS);
+        }
+
+        return $violation;
     }
 }

@@ -22,6 +22,8 @@ final class PaymentMessagesSerializationTest extends KernelTestCase
 {
     private const string PROCESS_PAYMENT = '{"orderId":"0190e0f6-0000-7000-8000-000000000001","amount":1999,"currency":"PLN","iban":"DE89370400440532013000","bic":"COBADEFFXXX","maskedCard":null}';
 
+    private const string PROCESS_PAYMENT_BY_CARD = '{"orderId":"0190e0f6-0000-7000-8000-000000000002","amount":5000,"currency":"EUR","iban":null,"bic":null,"maskedCard":"411111******1111"}';
+
     private const string PAYMENT_PROCESSED = '{"orderId":"0190e0f6-0000-7000-8000-000000000001","approved":true,"reference":"RF18539007547034"}';
 
     public function testProcessPaymentFromOrdersRebuildsTheMoneyAndTheBankAccount(): void
@@ -34,6 +36,13 @@ final class PaymentMessagesSerializationTest extends KernelTestCase
         );
         self::assertInstanceOf(ProcessPayment::class, $message);
         self::assertSame('19.99', $message->money()->toDecimalString());
+    }
+
+    public function testProcessPaymentByCardArrivesWithTheMaskedCardOnly(): void
+    {
+        $message = $this->transportSerializer()->decode(['body' => self::PROCESS_PAYMENT_BY_CARD, 'headers' => ['type' => ProcessPayment::class]])->getMessage();
+
+        self::assertEquals(new ProcessPayment('0190e0f6-0000-7000-8000-000000000002', 5000, maskedCard: '411111******1111'), $message);
     }
 
     public function testAMessageOfAnOlderOrdersDecodesAsEuroWithoutAnInstrument(): void

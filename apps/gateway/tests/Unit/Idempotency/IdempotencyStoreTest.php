@@ -13,6 +13,7 @@ use App\Tests\Support\RecordingLogger;
 use Closure;
 use ErrorException;
 use Exception;
+use InvalidArgumentException;
 use Override;
 use PHPUnit\Framework\TestCase;
 use Psr\Cache\CacheItemInterface;
@@ -30,6 +31,8 @@ use TypeError;
 
 final class IdempotencyStoreTest extends TestCase
 {
+    private const string FINGERPRINT_KEY = 'unit-test-fingerprint-key-of-32-characters';
+
     private int $creations = 0;
 
     public function testFirstWriterWinsAndLaterCallsGetItsValue(): void
@@ -79,24 +82,24 @@ final class IdempotencyStoreTest extends TestCase
 
     public function testAnUnreachableLockStoreMakesIdempotencyUnavailable(): void
     {
-        $this->assertUnavailable(new IdempotencyStore(new ArrayAdapter(), new LockFactory($this->lockStore(saveFailure: new LockStorageException('Connection refused'))), new NullLogger()));
+        $this->assertUnavailable(new IdempotencyStore(new ArrayAdapter(), new LockFactory($this->lockStore(saveFailure: new LockStorageException('Connection refused'))), new NullLogger(), self::FINGERPRINT_KEY));
     }
 
     public function testAnIoWarningFromTheLockStoreMakesIdempotencyUnavailable(): void
     {
         // phpredis reports an unresolvable host as a warning, which the error handler turns into ErrorException.
-        $this->assertUnavailable(new IdempotencyStore(new ArrayAdapter(), new LockFactory($this->lockStore(saveFailure: new ErrorException('getaddrinfo for redis failed'))), new NullLogger()));
+        $this->assertUnavailable(new IdempotencyStore(new ArrayAdapter(), new LockFactory($this->lockStore(saveFailure: new ErrorException('getaddrinfo for redis failed'))), new NullLogger(), self::FINGERPRINT_KEY));
     }
 
     public function testACacheThatCannotSaveMakesIdempotencyUnavailableBeforeCreating(): void
     {
-        $this->assertUnavailable(new IdempotencyStore(new FailingSaveCache(1), new LockFactory(new InMemoryStore()), new NullLogger()));
+        $this->assertUnavailable(new IdempotencyStore(new FailingSaveCache(1), new LockFactory(new InMemoryStore()), new NullLogger(), self::FINGERPRINT_KEY));
     }
 
     public function testWhenTheAnswerCannotBeRememberedItIsStillReturnedAndRepeatsWaitInsteadOfCreatingAgain(): void
     {
         $logger = new RecordingLogger();
-        $store = new IdempotencyStore(new FailingSaveCache(2), new LockFactory(new InMemoryStore()), $logger);
+        $store = new IdempotencyStore(new FailingSaveCache(2), new LockFactory(new InMemoryStore()), $logger, self::FINGERPRINT_KEY);
 
         self::assertSame('order-1', $store->remember('key-a', 'body-1', $this->create('order-1')));
         self::assertTrue($logger->has('warning', 'Could not remember an idempotent response'));
@@ -112,7 +115,7 @@ final class IdempotencyStoreTest extends TestCase
 
     public function testAnUnfinishedRequestWithAnotherBodyIsAReusedKey(): void
     {
-        $store = new IdempotencyStore(new FailingSaveCache(2), new LockFactory(new InMemoryStore()), new NullLogger());
+        $store = new IdempotencyStore(new FailingSaveCache(2), new LockFactory(new InMemoryStore()), new NullLogger(), self::FINGERPRINT_KEY);
         $store->remember('key-a', 'body-1', $this->create('order-1'));
 
         $this->expectException(IdempotencyKeyReused::class);
@@ -127,7 +130,7 @@ final class IdempotencyStoreTest extends TestCase
     public function testAFailingLockReleaseDoesNotHideTheResultAndIsLogged(): void
     {
         $logger = new RecordingLogger();
-        $store = new IdempotencyStore(new ArrayAdapter(), new LockFactory($this->lockStore(failOnDelete: true)), $logger);
+        $store = new IdempotencyStore(new ArrayAdapter(), new LockFactory($this->lockStore(failOnDelete: true)), $logger, self::FINGERPRINT_KEY);
 
         self::assertSame('order-1', $store->remember('key-a', 'body-1', $this->create('order-1')));
         self::assertTrue($logger->has('warning', 'Could not release the idempotency lock'));
@@ -149,15 +152,38 @@ final class IdempotencyStoreTest extends TestCase
             }
         };
 
-        new IdempotencyStore($cache, new LockFactory(new InMemoryStore()), new NullLogger())->remember('key-a', 'body-1', $this->create('order-1'));
+        new IdempotencyStore($cache, new LockFactory(new InMemoryStore()), new NullLogger(), self::FINGERPRINT_KEY)->remember('key-a', 'body-1', $this->create('order-1'));
 
         self::assertSame([60, 86400], $cache->lifetimes);
+    }
+
+    public function testStoresOnlyKeyedFingerprintsOfTheKeyAndTheBody(): void
+    {
+        $cache = new ArrayAdapter();
+        $body = '{"amount":5000,"payment":{"cardNumber":"4111111111111111"}}';
+        new IdempotencyStore($cache, new LockFactory(new InMemoryStore()), new NullLogger(), self::FINGERPRINT_KEY)
+            ->remember('key-a', $body, $this->create('{"payment":{"maskedCard":"411111******1111"}}'))
+        ;
+
+        $stored = json_encode($cache->getValues(), JSON_THROW_ON_ERROR) . implode(',', array_keys($cache->getValues()));
+        self::assertStringNotContainsString('4111111111111111', $stored);
+        self::assertStringNotContainsString(hash('sha256', $body), $stored);
+        self::assertStringNotContainsString(hash('sha256', 'key-a'), $stored);
+        self::assertStringContainsString(hash_hmac('sha256', $body, self::FINGERPRINT_KEY), $stored);
+        self::assertStringContainsString('idempotency_v3_' . hash_hmac('sha256', 'key-a', self::FINGERPRINT_KEY), $stored);
+    }
+
+    public function testRefusesAShortFingerprintKey(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new IdempotencyStore(new ArrayAdapter(), new LockFactory(new InMemoryStore()), new NullLogger(), 'too-short');
     }
 
     public function testAnUnreadableEntryIsTreatedAsMissing(): void
     {
         $cache = new ArrayAdapter();
-        $store = new IdempotencyStore($cache, new LockFactory(new InMemoryStore()), new NullLogger());
+        $store = new IdempotencyStore($cache, new LockFactory(new InMemoryStore()), new NullLogger(), self::FINGERPRINT_KEY);
         $store->remember('key-a', 'body-1', $this->create('order-1'));
         foreach (array_keys($cache->getValues()) as $id) {
             $cache->save($cache->getItem($id)->set('not json'));
@@ -190,7 +216,7 @@ final class IdempotencyStoreTest extends TestCase
 
     private function store(): IdempotencyStore
     {
-        return new IdempotencyStore(new ArrayAdapter(), new LockFactory(new InMemoryStore()), new NullLogger());
+        return new IdempotencyStore(new ArrayAdapter(), new LockFactory(new InMemoryStore()), new NullLogger(), self::FINGERPRINT_KEY);
     }
 
     private function lockStore(?Exception $saveFailure = null, bool $failOnDelete = false): PersistingStoreInterface

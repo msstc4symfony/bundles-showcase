@@ -72,7 +72,7 @@ final class CreateOrderControllerTest extends WebTestCase
                 ['gtin' => '4006381333931', 'isbn' => null, 'quantity' => 2],
                 ['gtin' => null, 'isbn' => '9780306406157', 'quantity' => 1],
             ],
-            'payment' => ['method' => 'bank_account', 'iban' => 'DE89370400440532013000', 'bic' => 'COBADEFFXXX', 'maskedCard' => null, 'reference' => null],
+            'payment' => ['method' => 'bank_account', 'maskedIban' => '******************3000', 'bic' => 'COBADEFFXXX', 'maskedCard' => null, 'reference' => null],
         ], $body);
 
         $sent = $this->sentPayments();
@@ -94,7 +94,7 @@ final class CreateOrderControllerTest extends WebTestCase
         self::assertStringNotContainsString('4111 1111 1111 1111', $content);
         $body = json_decode($content, true, flags: JSON_THROW_ON_ERROR);
         self::assertIsArray($body);
-        self::assertSame(['method' => 'card', 'iban' => null, 'bic' => null, 'maskedCard' => '411111******1111', 'reference' => null], $body['payment'] ?? null);
+        self::assertSame(['method' => 'card', 'maskedIban' => null, 'bic' => null, 'maskedCard' => '411111******1111', 'reference' => null], $body['payment'] ?? null);
 
         $sent = $this->sentPayments();
         self::assertCount(1, $sent);
@@ -141,6 +141,26 @@ final class CreateOrderControllerTest extends WebTestCase
         yield 'card number' => [['payment' => ['cardNumber' => '4111111111111112']], 'payment.cardNumber', '4111111111111112'];
     }
 
+    public function testAViolationKeepsItsParametersExceptTheRejectedValue(): void
+    {
+        $client = self::createClient();
+        $client->jsonRequest('POST', '/orders', ['amount' => 0, 'buyer' => ['email' => 'not-an-address']]);
+        self::assertResponseStatusCodeSame(422);
+        $typeViolation = $this->violations($client->getResponse()->getContent())['buyer.email'] ?? null;
+
+        $client->jsonRequest('POST', '/orders', ['amount' => 0]);
+        self::assertResponseStatusCodeSame(422);
+        $amountViolation = $this->violations($client->getResponse()->getContent())['amount'] ?? null;
+
+        self::assertIsArray($typeViolation);
+        self::assertSame(['{{ type }}' => 'string'], $typeViolation['parameters'] ?? null);
+        self::assertArrayNotHasKey('hint', $typeViolation);
+        self::assertIsArray($amountViolation);
+        self::assertIsArray($amountViolation['parameters'] ?? null);
+        self::assertArrayHasKey('{{ compared_value }}', $amountViolation['parameters']);
+        self::assertArrayNotHasKey('{{ value }}', $amountViolation['parameters']);
+    }
+
     /**
      * @param array<string, mixed> $payload
      */
@@ -150,7 +170,7 @@ final class CreateOrderControllerTest extends WebTestCase
     #[TestWith([['payment' => ['iban' => 'DE89370400440532013000', 'cardNumber' => '4111111111111111']], 'payment.oneInstrument'])]
     #[TestWith([['payment' => ['bic' => 'COBADEFFXXX', 'cardNumber' => '4111111111111111']], 'payment.oneInstrument'])]
     #[TestWith([['payment' => []], 'payment.oneInstrument'])]
-    #[TestWith([['currency' => 'XEU'], 'minorUnits'])]
+    #[TestWith([['currency' => 'XEU'], 'currency'])]
     public function testAnIncompleteBlockIsUnprocessable(array $payload, string $propertyPath): void
     {
         $client = self::createClient();
@@ -218,6 +238,24 @@ final class CreateOrderControllerTest extends WebTestCase
         self::assertResponseStatusCodeSame(422);
         self::assertResponseHeaderSame('Content-Type', 'application/json');
         self::assertJson((string) $client->getResponse()->getContent());
+    }
+
+    /**
+     * @return array<string, array<array-key, mixed>> the violations by property path
+     */
+    private function violations(string|false $content): array
+    {
+        $body = json_decode((string) $content, true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($body);
+        self::assertIsArray($body['violations'] ?? null);
+        $byPath = [];
+        foreach ($body['violations'] as $violation) {
+            self::assertIsArray($violation);
+            self::assertIsString($violation['propertyPath'] ?? null);
+            $byPath[$violation['propertyPath']] = $violation;
+        }
+
+        return $byPath;
     }
 
     /**

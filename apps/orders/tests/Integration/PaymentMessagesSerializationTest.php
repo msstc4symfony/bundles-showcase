@@ -22,6 +22,8 @@ final class PaymentMessagesSerializationTest extends KernelTestCase
 {
     private const string PROCESS_PAYMENT = '{"orderId":"0190e0f6-0000-7000-8000-000000000001","amount":1999,"currency":"PLN","iban":"DE89370400440532013000","bic":"COBADEFFXXX","maskedCard":null}';
 
+    private const string PROCESS_PAYMENT_BY_CARD = '{"orderId":"0190e0f6-0000-7000-8000-000000000002","amount":5000,"currency":"EUR","iban":null,"bic":null,"maskedCard":"411111******1111"}';
+
     private const string PAYMENT_PROCESSED = '{"orderId":"0190e0f6-0000-7000-8000-000000000001","approved":true,"reference":"RF18539007547034"}';
 
     public function testProcessPaymentCarriesTheValueObjectsInTheirCanonicalForm(): void
@@ -32,6 +34,16 @@ final class PaymentMessagesSerializationTest extends KernelTestCase
 
         self::assertSame(self::PROCESS_PAYMENT, $encoded['body']);
         self::assertSame(ProcessPayment::class, $encoded['headers']['type'] ?? null);
+        self::assertEquals($message, $this->transportSerializer()->decode($encoded)->getMessage());
+    }
+
+    public function testACardTravelsMaskedOnly(): void
+    {
+        $message = new ProcessPayment('0190e0f6-0000-7000-8000-000000000002', 5000, maskedCard: '411111******1111');
+
+        $encoded = $this->transportSerializer()->encode(new Envelope($message));
+
+        self::assertSame(self::PROCESS_PAYMENT_BY_CARD, $encoded['body']);
         self::assertEquals($message, $this->transportSerializer()->decode($encoded)->getMessage());
     }
 

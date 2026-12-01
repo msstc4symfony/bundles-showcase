@@ -7,16 +7,24 @@ namespace App\Idempotency;
 use Closure;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
+use SensitiveParameter;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Lock\Exception\ExceptionInterface as LockException;
 use Symfony\Component\Lock\LockFactory;
 use Throwable;
+use Webmozart\Assert\Assert;
 
 /**
- * Idempotency key → the outcome of the first request that carried it.
+ * Idempotency key → the outcome of the first request that carried it. The key and the request body are stored only as
+ * keyed HMACs: a body can carry a card number, and a plain hash of it next to the masked card in the stored answer
+ * would be brute-forced in milliseconds (PCI DSS 4.0 req. 3.5.1.1 asks for keyed hashes).
  */
 final readonly class IdempotencyStore
 {
-    private const string KEY_PREFIX = 'idempotency_v2_';
+    /** v2 entries hold unkeyed fingerprints and are never read again. */
+    private const string KEY_PREFIX = 'idempotency_v3_';
+
+    private const int MIN_KEY_LENGTH = 32;
 
     private const int TTL_SECONDS = 86400;
 
@@ -28,7 +36,11 @@ final readonly class IdempotencyStore
         private CacheItemPoolInterface $cache,
         private LockFactory $locks,
         private LoggerInterface $logger,
+        #[Autowire(env: 'IDEMPOTENCY_FINGERPRINT_KEY')]
+        #[SensitiveParameter]
+        private string $fingerprintKey,
     ) {
+        Assert::minLength($fingerprintKey, self::MIN_KEY_LENGTH, 'IDEMPOTENCY_FINGERPRINT_KEY must have at least %2$s characters.');
     }
 
     /**
@@ -44,8 +56,8 @@ final readonly class IdempotencyStore
      */
     public function remember(string $key, string $payload, Closure $create): string
     {
-        $id = self::KEY_PREFIX . hash('sha256', $key);
-        $fingerprint = hash('sha256', $payload);
+        $id = self::KEY_PREFIX . hash_hmac('sha256', $key, $this->fingerprintKey);
+        $fingerprint = hash_hmac('sha256', $payload, $this->fingerprintKey);
         // The cache's own stampede lock is per process; RoadRunner workers need a shared one.
         // Released explicitly below; auto-release would retry a failed release from the destructor, outside any catch.
         $lock = $this->locks->createLock($id, self::LOCK_TTL_SECONDS, autoRelease: false);

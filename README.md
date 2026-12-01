@@ -20,7 +20,7 @@ client ──HTTP──▶ gateway ──HTTP──▶ orders ──AMQP: Proces
 |---|---|---|
 | `gateway` | Public `POST /orders`, `GET /orders/{id}` and `GET /orders/by-vat/{vatNumber}`. Proxies to orders and makes `POST` idempotent through the `Idempotency-Key` header, using a Redis cache and a Redis lock. | RoadRunner |
 | `orders` | Stores the order as `pending`, then sends `ProcessPayment` and indexes the order in Elasticsearch through FOSElasticaBundle. Applies `PaymentProcessed` and moves the order to `paid` or `declined`. | RoadRunner + `messenger:consume payment_processed`; one-shots `orders-migrate` (schema) and `orders-search-index` (Elasticsearch index) before start |
-| `billing` | Records the payment. Amounts above `BILLING_DECLINE_ABOVE` (100000) are declined. Runs the Scheduler task `ReconcilePayments` every 15 seconds. | RoadRunner (service routes) + `messenger:consume process_payment` + `billing-scheduler` (`messenger:consume scheduler_billing`) |
+| `billing` | Records the payment. Amounts above `BILLING_DECLINE_ABOVE` (100000, in minor units of the order's currency: EUR 1 000.00, PLN 1 000.00 and JPY 100 000 alike) are declined. Runs the Scheduler task `ReconcilePayments` every 15 seconds. | RoadRunner (service routes) + `messenger:consume process_payment` + `billing-scheduler` (`messenger:consume scheduler_billing`) |
 
 Infrastructure: PostgreSQL 18, Redis 7, RabbitMQ 4, Elasticsearch 9 (single node, used by orders). Observability: Prometheus, Alertmanager, Loki, Tempo, Alloy and Grafana.
 
@@ -137,9 +137,12 @@ curl -s -XPOST localhost:8080/orders -H 'Content-Type: application/json' -d '{
 curl -s localhost:8080/orders/by-vat/DE123456789
 ```
 
-The answer shows every value in its canonical form (`"vatNumber": "DE123456789"`, `"iban": "DE89370400440532013000"`,
-`"isbn": "9780306406157"`, the contact name with its ICAO Latin form `OBRIEN<<SIAN`). `payment` is either a bank account
+The answer shows every value in its canonical form (`"vatNumber": "DE123456789"`, `"isbn": "9780306406157"`, the
+contact name with its ICAO Latin form `OBRIEN<<SIAN`), except the IBAN and the card, which it shows masked
+(`"maskedIban": "******************3000"`, `"maskedCard": "411111******1111"`). `payment` is either a bank account
 (`iban`, optional `bic`) or `{"cardNumber": "4111 1111 1111 1111"}`; an item has exactly one of `gtin` and `isbn`.
+A VAT number is public, so the lookup by it answers with a reduced view of each order (`id`, `status`, `amount`,
+`currency`, `createdAt`): nothing about the buyer's person, bank or items.
 
 | Package | Value objects | Where |
 |---|---|---|
@@ -156,8 +159,9 @@ The four mechanisms of vo-base-bundle in use:
 
 - **Request payload.** The `Input` of the create Action types its fields with the value objects; behind
   `#[MapRequestPayload]` the bundle's normalizer builds them. An invalid value is a 422 that names the property
-  (`buyer.vatNumber: This value should be of type string.`) and never the value: orders drops each violation's
-  `parameters` and `hint`, where Symfony and the value object would quote it (`InputFreeProblemNormalizer`).
+  (`buyer.vatNumber: This value should be of type string.`) and never the value: orders drops the `{{ value }}` and
+  `hint` parameters of each violation, where Symfony and the value object would quote it; the other parameters stay
+  (`InputFreeProblemNormalizer`).
 - **Doctrine types.** The bundle registers the types of every installed `-doctrine` package; the entities map their
   columns with them, items are their own entity (`order_items`). Migrations `Version20261201060000` in orders and
   billing.
@@ -166,15 +170,25 @@ The four mechanisms of vo-base-bundle in use:
   rebuilds them on the other side. A message without the new fields still decodes (EUR, no instrument).
 - **Route arguments.** `GET /orders/by-vat/{vatNumber}` in orders takes an `EU\VatNumber` argument; the bundle's
   resolver builds it from the path, an invalid one is a 404 that does not quote it. The gateway forwards the segment
-  as given.
+  as given when it has the shape of a VAT number (two letters, then letters, digits, spaces, `.` or `-`), so a dot
+  segment never reaches orders as another path.
 
 A card number is only ever an `Input` field: the order, the database, the AMQP message, billing, the Elasticsearch
-document and every answer hold `masked()` (`411111******1111`). The Elasticsearch document adds the canonical
+document and every answer hold `masked()` (`411111******1111`). The gateway's idempotency store keeps the request only
+as an HMAC-SHA256 fingerprint keyed with `IDEMPOTENCY_FINGERPRINT_KEY` (a plain hash of a body with a card number,
+next to the masked card of the stored answer, could be brute-forced); the answer it keeps for 24 h holds the buyer's
+e-mail and name but neither IBAN nor card in clear. The VAT number of `GET /orders/by-vat/…` is part of the URL, so it
+reaches the request logs (`extra.url`) and the spans; it is a public business identifier, which the showcase accepts. The Elasticsearch document adds the canonical
 `currency`, `buyerCountry`, `buyerVatNumber`, `items` (nested) and `paymentMethod`; the buyer's e-mail, name and IBAN
 stay out of the index. An `orders` index created before this mapping maps the new fields dynamically (`items` as an
 object, not nested) until `make down`. vo-base and vo-finance need `ext-bcmath`, which the image now installs.
 `make demo-traffic` sends the blocks with every third order (a bank account and a card in turn) and an invalid VAT
-number with every eleventh; e2e `value_objects.feature` covers the round trip.
+number with every eleventh, and replays a key only with its first body; e2e `value_objects.feature` covers the round
+trip.
+
+Rolling out on a running stack: deploy billing before orders. An older billing ignores the new `ProcessPayment` fields
+and would record a PLN or JPY amount as EUR; the new billing reads messages of an older orders as EUR without an
+instrument.
 
 ## SLOs
 

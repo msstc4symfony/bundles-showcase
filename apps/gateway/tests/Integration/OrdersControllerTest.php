@@ -9,6 +9,7 @@ use App\Tests\Support\FailingSaveCache;
 use App\Tests\Support\OrdersStub;
 use App\Tests\Support\UnreachableLockStore;
 use Closure;
+use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -59,6 +60,7 @@ final class OrdersControllerTest extends WebTestCase
             new ArrayAdapter(),
             new LockFactory(new UnreachableLockStore()),
             new NullLogger(),
+            'integration-test-fingerprint-key-32-chars',
         ));
 
         $this->postOrder($browser, Uuid::v7()->toRfc4122());
@@ -75,6 +77,7 @@ final class OrdersControllerTest extends WebTestCase
             new FailingSaveCache(failingSave: 2),
             new LockFactory(new InMemoryStore()),
             new NullLogger(),
+            'integration-test-fingerprint-key-32-chars',
         ));
         $key = Uuid::v7()->toRfc4122();
 
@@ -168,10 +171,24 @@ final class OrdersControllerTest extends WebTestCase
     {
         $browser = $this->browserWithOrders(static fn (): MockResponse => new MockResponse('{"title":"An error occurred","status":404,"detail":"Not Found"}', ['http_code' => 404]));
 
-        $browser->request('GET', '/orders/by-vat/XX1');
+        $browser->request('GET', '/orders/by-vat/XX123456789');
 
         self::assertResponseStatusCodeSame(404);
         self::assertSame(1, $this->orders()->calls);
+    }
+
+    #[TestWith(['..'])]
+    #[TestWith(['%2e%2e'])]
+    #[TestWith(['D'])]
+    #[TestWith(['DE%2F123456789'])]
+    public function testAPathThatCannotBeAVatNumberIsNotForwarded(string $segment): void
+    {
+        $browser = $this->browserWithOrders(static fn (): MockResponse => new MockResponse('{}'));
+
+        $browser->request('GET', '/orders/by-vat/' . $segment);
+
+        self::assertResponseStatusCodeSame(404);
+        self::assertSame(0, $this->orders()->calls);
     }
 
     public function testAMalformedIdIsNotForwarded(): void

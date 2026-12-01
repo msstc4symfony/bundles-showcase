@@ -19,6 +19,8 @@ x-gateway-env: &gateway-env
   ORDERS_URL: http://orders:8080
   LOCK_DSN: redis://redis:6379/0
   BAGGAGE_ECHO_URL: http://baggage-echo:8080
+  # Local stand only; a real deployment injects its own secret (32+ characters).
+  IDEMPOTENCY_FINGERPRINT_KEY: showcase-idempotency-fingerprint-key-local-only
 
 x-orders-env: &orders-env
   <<: *common-env
