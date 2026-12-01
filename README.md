@@ -176,9 +176,11 @@ The four mechanisms of vo-base-bundle in use:
 A card number is only ever an `Input` field: the order, the database, the AMQP message, billing, the Elasticsearch
 document and every answer hold `masked()` (`411111******1111`). The gateway's idempotency store keeps the request only
 as an HMAC-SHA256 fingerprint keyed with `IDEMPOTENCY_FINGERPRINT_KEY` (a plain hash of a body with a card number,
-next to the masked card of the stored answer, could be brute-forced); the answer it keeps for 24 h holds the buyer's
+next to the masked card of the stored answer, could be brute-forced). The committed default key is public and only
+for this stand: any real deployment sets its own secret of at least 32 characters. The answer it keeps for 24 h holds the buyer's
 e-mail and name but neither IBAN nor card in clear. The VAT number of `GET /orders/by-vat/…` is part of the URL, so it
-reaches the request logs (`extra.url`) and the spans; it is a public business identifier, which the showcase accepts. The Elasticsearch document adds the canonical
+reaches the request logs (`extra.url`) and the spans; it is a public business identifier, which the showcase accepts.
+The Elasticsearch document adds the canonical
 `currency`, `buyerCountry`, `buyerVatNumber`, `items` (nested) and `paymentMethod`; the buyer's e-mail, name and IBAN
 stay out of the index. An `orders` index created before this mapping maps the new fields dynamically (`items` as an
 object, not nested) until `make down`. vo-base and vo-finance need `ext-bcmath`, which the image now installs.
