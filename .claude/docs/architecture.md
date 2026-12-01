@@ -202,8 +202,8 @@ Loki не опубликован. Локально у владельца 8080 и
   ключе `showcase:billing:reconcile:fail` (`SET … EX <n>` в DB из `REDIS_CACHE_DSN` billing-scheduler через `DockerClient::exec`,
   `#[AfterScenario]` удаляет его), равный рост `started_total` и `finished_total` (шаг `MetricsContext` «… and … have grown equally»).
   Проводку расписания (`billing`, каждые 15 с, `ReconcilePayments::__invoke`) проверяет `apps/billing/tests/Integration/BillingScheduleTest`.
-- `features/console.feature` (2026-12-01 UTC, шаги в `SchedulerContext`): `bin/console app:billing:close-day [--fail]` в
-  billing-scheduler через `DockerClient::execExitCode` (docker exec без TTY, ненулевой код — результат, а не исключение) →
+- `features/console.feature` + `ConsoleContext` (2026-12-01 UTC): `bin/console app:billing:close-day [--fail]` в
+  billing-scheduler через `DockerClient::execResult` → `ExecResult` (docker exec без TTY; ненулевой код — результат, а не исключение; fail-шаг сверяет ещё и текст ошибки команды, потому что код 1 возвращает и сам docker CLI) →
   good/success или bad/error по `task='command:app:billing:close-day'`.
 
 ## Конфигурация бандлов 2.2 (2026-10-23 UTC)

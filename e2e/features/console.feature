@@ -1,7 +1,5 @@
 Feature: A console command run outside Messenger is measured by its SLO
 
-  # The steps run "bin/console app:billing:close-day" in billing-scheduler through docker exec without a TTY, as
-  # cron would; the run is the scheduled-task point "command:app:billing:close-day".
   Scenario: A successful run is a good event
     Given I remember the current metric values
     When billing closes the day

@@ -49,16 +49,14 @@ final readonly class DockerClient
      *
      * @param non-empty-string $service
      * @param non-empty-list<string> $command
-     *
-     * @return int<0, 255> the command's exit code
      */
-    public function execExitCode(string $service, array $command): int
+    public function execResult(string $service, array $command): ExecResult
     {
         $process = new Process(['docker', ...$this->execArguments($service, $command)]);
         $exitCode = $process->run();
         Assert::range($exitCode, 0, 255);
 
-        return $exitCode;
+        return new ExecResult($exitCode, $process->getOutput(), $process->getErrorOutput());
     }
 
     /**

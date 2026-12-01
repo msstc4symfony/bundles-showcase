@@ -15,14 +15,17 @@ final class SloCatalogTest extends KernelTestCase
         self::assertSame([
             'billing.close_day' => [
                 'point_type' => 'scheduled_task',
+                'deadline' => '1m',
                 'strategies' => ['availability' => 'dedicated'],
             ],
             'billing.process_payment' => [
                 'point_type' => 'messenger_message',
+                'deadline' => null,
                 'strategies' => ['availability' => 'existing_series', 'latency' => 'existing_series'],
             ],
             'billing.reconcile_payments' => [
                 'point_type' => 'scheduled_task',
+                'deadline' => '5s',
                 'strategies' => ['availability' => 'dedicated', 'latency' => 'dedicated'],
             ],
         ], $this->declaredSlos());
@@ -38,7 +41,7 @@ final class SloCatalogTest extends KernelTestCase
     }
 
     /**
-     * @return array<non-empty-string, array{point_type: non-empty-string, strategies: array<non-empty-string, non-empty-string>}>
+     * @return array<non-empty-string, array{point_type: non-empty-string, deadline: non-empty-string|null, strategies: array<non-empty-string, non-empty-string>}>
      */
     private function declaredSlos(): array
     {
@@ -63,6 +66,7 @@ final class SloCatalogTest extends KernelTestCase
 
             $slos[$this->nonEmptyString($entry['name'] ?? null)] = [
                 'point_type' => $this->nonEmptyString($entry['point_type'] ?? null),
+                'deadline' => ($entry['deadline'] ?? null) === null ? null : $this->nonEmptyString($entry['deadline']),
                 'strategies' => $strategies,
             ];
         }
