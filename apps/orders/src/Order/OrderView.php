@@ -52,6 +52,28 @@ final readonly class OrderView
     }
 
     /**
+     * The view for an unauthenticated read by id: the id is reachable from the public lookup by VAT number, so the
+     * buyer's e-mail and name stay out.
+     */
+    public static function withoutContact(Order $order): self
+    {
+        $view = self::of($order);
+        if ($view->buyer === null) {
+            return $view;
+        }
+
+        return new self(
+            $view->id,
+            $view->status,
+            $view->amount,
+            $view->currency,
+            ['email' => null, 'country' => $view->buyer['country'], 'vatNumber' => $view->buyer['vatNumber'], 'contactName' => null],
+            $view->items,
+            $view->payment,
+        );
+    }
+
+    /**
      * @return BuyerShape
      */
     private static function buyer(Buyer $buyer): array

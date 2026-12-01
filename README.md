@@ -142,7 +142,9 @@ contact name with its ICAO Latin form `OBRIEN<<SIAN`), except the IBAN and the c
 (`"maskedIban": "******************3000"`, `"maskedCard": "411111******1111"`). `payment` is either a bank account
 (`iban`, optional `bic`) or `{"cardNumber": "4111 1111 1111 1111"}`; an item has exactly one of `gtin` and `isbn`.
 A VAT number is public, so the lookup by it answers with a reduced view of each order (`id`, `status`, `amount`,
-`currency`, `createdAt`): nothing about the buyer's person, bank or items.
+`currency`, `createdAt`): nothing about the buyer's person, bank or items. Those ids then open `GET /orders/{id}`,
+which has no authentication in this stand either, so it leaves the buyer's e-mail and name out too (`null`); only the
+`POST` answer, to the client that sent them, carries them.
 
 | Package | Value objects | Where |
 |---|---|---|

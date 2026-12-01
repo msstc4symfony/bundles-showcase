@@ -27,13 +27,13 @@ final class ShowOrderControllerTest extends WebTestCase
         );
     }
 
-    public function testShowsTheStoredValueObjectsAndOnlyTheMaskedCard(): void
+    public function testShowsTheStoredValueObjectsWithoutContactAndOnlyTheMaskedCard(): void
     {
         $client = self::createClient();
         $client->jsonRequest('POST', '/orders', [
             'amount' => 700,
             'currency' => 'JPY',
-            'buyer' => ['country' => 'DE', 'contactName' => ['family' => 'Smith']],
+            'buyer' => ['email' => 'buyer@example.com', 'country' => 'DE', 'contactName' => ['family' => 'Smith']],
             'items' => [['isbn' => '0-306-40615-2', 'quantity' => 3]],
             'payment' => ['cardNumber' => '5555-5555-5555-4444'],
         ]);
@@ -46,13 +46,15 @@ final class ShowOrderControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
         $content = (string) $client->getResponse()->getContent();
         self::assertStringNotContainsString('5555555555554444', $content);
+        self::assertStringNotContainsString('buyer@example.com', $content);
+        self::assertStringNotContainsString('Smith', $content);
         self::assertSame(
             [
                 'id' => $created['id'],
                 'status' => 'pending',
                 'amount' => 700,
                 'currency' => 'JPY',
-                'buyer' => ['email' => null, 'country' => 'DE', 'vatNumber' => null, 'contactName' => ['family' => 'Smith', 'given' => null, 'latin' => 'SMITH']],
+                'buyer' => ['email' => null, 'country' => 'DE', 'vatNumber' => null, 'contactName' => null],
                 'items' => [['gtin' => null, 'isbn' => '0306406152', 'quantity' => 3]],
                 'payment' => ['method' => 'card', 'maskedIban' => null, 'bic' => null, 'maskedCard' => '555555******4444', 'reference' => null],
             ],

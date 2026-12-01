@@ -30,6 +30,6 @@ final readonly class ShowOrderController
             return new JsonResponse(['error' => 'not_found'], JsonResponse::HTTP_NOT_FOUND);
         }
 
-        return new JsonResponse(OrderView::of($order));
+        return new JsonResponse(OrderView::withoutContact($order));
     }
 }
