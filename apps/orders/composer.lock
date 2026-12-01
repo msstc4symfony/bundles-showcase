@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a596b105281ae6fdb105d425ebb5ced3",
+    "content-hash": "d200360fa511108da17208e642556cc3",
     "packages": [
         {
             "name": "baldinof/roadrunner-bundle",
@@ -2455,16 +2455,16 @@
         },
         {
             "name": "msstc4php/vo-finance",
-            "version": "v1.2.0",
+            "version": "v1.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/msstc4php/vo-finance.git",
-                "reference": "c874c2d684c3900d11dc0d6fb6270ce4ab0a99a5"
+                "reference": "a6f8bf994db56ee12c0a1b3840a1f9347b56f31c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/msstc4php/vo-finance/zipball/c874c2d684c3900d11dc0d6fb6270ce4ab0a99a5",
-                "reference": "c874c2d684c3900d11dc0d6fb6270ce4ab0a99a5",
+                "url": "https://api.github.com/repos/msstc4php/vo-finance/zipball/a6f8bf994db56ee12c0a1b3840a1f9347b56f31c",
+                "reference": "a6f8bf994db56ee12c0a1b3840a1f9347b56f31c",
                 "shasum": ""
             },
             "require": {
@@ -2507,7 +2507,7 @@
                     "email": "maxim.shamaev@gmail.com"
                 }
             ],
-            "description": "Value objects for securities identifiers (ISIN, LEI, FIGI, CUSIP, SEDOL and others), payment card numbers and payment QR payloads (EMVCo merchant-presented QR and national profiles, EPC QR, Swiss QR-bill, GOST R 56042, SBP, UPI).",
+            "description": "Value objects for securities identifiers (ISIN, LEI, FIGI, CUSIP, SEDOL and others), payment card numbers, Russian bank details (account number, BIK) and payment QR payloads (EMVCo merchant-presented QR and national profiles, EPC QR, Swiss QR-bill, GOST R 56042, SBP, UPI).",
             "keywords": [
                 "EMVCo",
                 "IIN",
@@ -2516,6 +2516,8 @@
                 "Promptpay",
                 "SEDOL",
                 "Sbp",
+                "bank-account",
+                "bik",
                 "cfi",
                 "cusip",
                 "ddd",
@@ -2536,27 +2538,27 @@
                 "wkn"
             ],
             "support": {
-                "source": "https://github.com/msstc4php/vo-finance/tree/v1.2.0"
+                "source": "https://github.com/msstc4php/vo-finance/tree/v1.3.0"
             },
-            "time": "2026-11-24T06:10:34+00:00"
+            "time": "2026-12-01T14:24:57+00:00"
         },
         {
             "name": "msstc4php/vo-finance-doctrine",
-            "version": "v1.0.1",
+            "version": "v1.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/msstc4php/vo-finance-doctrine.git",
-                "reference": "0e83df53bbc86a7165e9cc738d91e0ffe9ae8de5"
+                "reference": "2e6c229d70218ce3ef22d84d974374d50e9337cd"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/msstc4php/vo-finance-doctrine/zipball/0e83df53bbc86a7165e9cc738d91e0ffe9ae8de5",
-                "reference": "0e83df53bbc86a7165e9cc738d91e0ffe9ae8de5",
+                "url": "https://api.github.com/repos/msstc4php/vo-finance-doctrine/zipball/2e6c229d70218ce3ef22d84d974374d50e9337cd",
+                "reference": "2e6c229d70218ce3ef22d84d974374d50e9337cd",
                 "shasum": ""
             },
             "require": {
                 "msstc4php/vo-base-doctrine": "^1.3",
-                "msstc4php/vo-finance": "^1.0",
+                "msstc4php/vo-finance": "^1.3",
                 "php": ">=8.4"
             },
             "require-dev": {
@@ -2616,9 +2618,9 @@
                 "value-object"
             ],
             "support": {
-                "source": "https://github.com/msstc4php/vo-finance-doctrine/tree/v1.0.1"
+                "source": "https://github.com/msstc4php/vo-finance-doctrine/tree/v1.1.0"
             },
-            "time": "2026-12-01T04:42:08+00:00"
+            "time": "2026-12-01T14:25:56+00:00"
         },
         {
             "name": "msstc4php/vo-gs1",
