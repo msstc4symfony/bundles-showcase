@@ -18,6 +18,7 @@ use MSSTC4PHP\ValueObject\Financial\Reference\CreditorReference;
 use MSSTC4PHP\ValueObject\I18n\CurrencyCode;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 use Symfony\Component\Uid\Uuid;
 
@@ -120,6 +121,19 @@ final class ProcessPaymentHandlerTest extends KernelTestCase
         $this->handler()(new ProcessPayment($orderId, 5000, ruAccount: AccountNumber::from('03100643000000017300'), bik: Bik::from('044525225')));
 
         self::assertEquals([new PaymentProcessed($orderId, true)], $this->replies());
+    }
+
+    public function testAnAccountWithoutItsBikIsUnrecoverableAndNotStored(): void
+    {
+        $orderId = Uuid::v7()->toRfc4122();
+
+        try {
+            $this->handler()(new ProcessPayment($orderId, 5000, ruAccount: AccountNumber::from('40702810138250123017')));
+            self::fail('The message must be refused.');
+        } catch (UnrecoverableMessageHandlingException) {
+            self::assertNotInstanceOf(Payment::class, $this->payments()->findOneByOrderId($orderId));
+            self::assertSame([], $this->replies());
+        }
     }
 
     private function payments(): PaymentRepository

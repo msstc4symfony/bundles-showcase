@@ -10,10 +10,13 @@ use App\Message\ProcessPayment;
 use App\Payment\DeclinePolicy;
 use App\Repository\PaymentRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use MSSTC4PHP\ValueObject\Financial\Banking\Ru\AccountNumber;
+use MSSTC4PHP\ValueObject\Financial\Banking\Ru\Bik;
 use Msstc4Symfony\SloBundle\Application\Attribute\Availability;
 use Msstc4Symfony\SloBundle\Application\Attribute\Latency;
 use Msstc4Symfony\SloBundle\Application\Attribute\Slo;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 #[AsMessageHandler]
@@ -31,6 +34,10 @@ final readonly class ProcessPaymentHandler
     public function __invoke(ProcessPayment $message): void
     {
         // A redelivered message is answered again with the stored outcome instead of paying twice.
+        if ($message->ruAccount instanceof AccountNumber !== $message->bik instanceof Bik) {
+            throw new UnrecoverableMessageHandlingException('Russian bank details are an account number with its BIK.');
+        }
+
         $payment = $this->payments->findOneByOrderId($message->orderId);
         if (!$payment instanceof Payment) {
             $payment = new Payment(

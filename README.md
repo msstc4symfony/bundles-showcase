@@ -138,7 +138,7 @@ curl -s localhost:8080/orders/by-vat/DE123456789
 ```
 
 The answer shows every value in its canonical form (`"vatNumber": "DE123456789"`, `"isbn": "9780306406157"`, the
-contact name with its ICAO Latin form `OBRIEN<<SIAN`), except the IBAN and the card, which it shows masked
+contact name with its ICAO Latin form `OBRIEN<<SIAN`), except the IBAN, the Russian account and the card, which it shows masked
 (`"maskedIban": "******************3000"`, `"maskedCard": "411111******1111"`). `payment` is either a bank account
 (`iban`, optional `bic`), Russian bank details `{"ruAccount": "40702810138250123017", "bik": "044525225"}` or
 `{"cardNumber": "4111 1111 1111 1111"}`: exactly one of the three shapes. A Russian account shows as `maskedRuAccount`
@@ -147,7 +147,8 @@ An item has exactly one of `gtin` and `isbn`.
 A VAT number is public, so the lookup by it answers with a reduced view of each order (`id`, `status`, `amount`,
 `currency`, `createdAt`): nothing about the buyer's person, bank or items. Those ids then open `GET /orders/{id}`,
 which has no authentication in this stand either, so it leaves the buyer's e-mail and name out too (`null`); only the
-`POST` answer, to the client that sent them, carries them.
+`POST` answer, to the client that sent them, carries them. `GET /orders/{id}` still shows the masked IBAN, the masked
+Russian account (`maskedRuAccount`) and the public `bik`.
 
 | Package | Value objects | Where |
 |---|---|---|
@@ -193,11 +194,11 @@ document and every answer hold `masked()` (`411111******1111`). The gateway's id
 as an HMAC-SHA256 fingerprint keyed with `IDEMPOTENCY_FINGERPRINT_KEY` (a plain hash of a body with a card number,
 next to the masked card of the stored answer, could be brute-forced). The committed default key is public and only
 for this stand: any real deployment sets its own secret of at least 32 characters. The answer it keeps for 24 h holds the buyer's
-e-mail and name but neither IBAN nor card in clear. The VAT number of `GET /orders/by-vat/…` is part of the URL, so it
+e-mail and name but neither IBAN, Russian account nor card in clear. The VAT number of `GET /orders/by-vat/…` is part of the URL, so it
 reaches the request logs (`extra.url`) and the spans; it is a public business identifier, which the showcase accepts.
 The Elasticsearch document adds the canonical
-`currency`, `buyerCountry`, `buyerVatNumber`, `items` (nested) and `paymentMethod`; the buyer's e-mail, name and IBAN
-stay out of the index. An `orders` index created before this mapping maps the new fields dynamically (`items` as an
+`currency`, `buyerCountry`, `buyerVatNumber`, `items` (nested) and `paymentMethod`; the buyer's e-mail, name, IBAN and Russian
+account stay out of the index. An `orders` index created before this mapping maps the new fields dynamically (`items` as an
 object, not nested) until `make down`. vo-base and vo-finance need `ext-bcmath`, which the image now installs.
 `make demo-traffic` sends the blocks with every third order (a bank account, a card and Russian bank details in turn, every other Russian account with a wrong key) and an invalid VAT
 number with every eleventh, and replays a key only with its first body; e2e `value_objects.feature` covers the round

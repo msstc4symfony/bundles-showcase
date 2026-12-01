@@ -74,10 +74,6 @@ final readonly class Payment
             throw new InvalidArgumentException('Russian bank details are an account number with its BIK.');
         }
 
-        if ($iban instanceof Iban && $bik instanceof Bik) {
-            throw new InvalidArgumentException('A BIK belongs to a Russian account number.');
-        }
-
         if ($maskedCard !== null && preg_match(self::MASKED_CARD, $maskedCard) !== 1) {
             throw new InvalidArgumentException('A card number must arrive masked.');
         }

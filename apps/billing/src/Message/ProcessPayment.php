@@ -14,8 +14,8 @@ use MSSTC4PHP\ValueObject\I18n\CurrencyCode;
 /**
  * Sent by orders (same class name there): the value objects arrive in their canonical form and the vo-base-bundle
  * normalizer rebuilds them. A message without currency or instrument is an order of an older orders: EUR, no
- * instrument. A card arrives masked only; a Russian account arrives in clear
- * with its BIK, billing checks the control key.
+ * instrument. A card arrives masked only; a Russian account arrives in clear with its
+ * BIK, billing checks the control key.
  */
 final readonly class ProcessPayment
 {

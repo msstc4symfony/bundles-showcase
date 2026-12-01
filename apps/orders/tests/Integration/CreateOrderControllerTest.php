@@ -201,6 +201,7 @@ final class CreateOrderControllerTest extends WebTestCase
     #[TestWith([['payment' => ['bik' => '044525225']], 'payment.oneInstrument'])]
     #[TestWith([['payment' => ['iban' => 'DE89370400440532013000', 'ruAccount' => '40702810138250123017', 'bik' => '044525225']], 'payment.oneInstrument'])]
     #[TestWith([['payment' => ['ruAccount' => '40702810138250123017', 'bik' => '044525225', 'cardNumber' => '4111111111111111']], 'payment.oneInstrument'])]
+    #[TestWith([['payment' => ['ruAccount' => '40702810138250123017', 'bik' => '044525225', 'bic' => 'COBADEFFXXX']], 'payment.oneInstrument'])]
     #[TestWith([['payment' => []], 'payment.oneInstrument'])]
     #[TestWith([['currency' => 'XEU'], 'currency'])]
     public function testAnIncompleteBlockIsUnprocessable(array $payload, string $propertyPath): void

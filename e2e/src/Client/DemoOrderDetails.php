@@ -19,7 +19,7 @@ final class DemoOrderDetails
 
     private const string BIK = '044525225';
 
-    private const array CURRENCIES = ['EUR', 'PLN', 'JPY'];
+    private const array CURRENCIES = ['EUR', 'JPY', 'RUB'];
 
     /**
      * @return OrderDetails
@@ -37,7 +37,7 @@ final class DemoOrderDetails
         $kind = intdiv($i, 3) % 3;
 
         return [
-            'currency' => $kind === 2 ? 'RUB' : self::CURRENCIES[$kind],
+            'currency' => self::CURRENCIES[$kind],
             'buyer' => [
                 'email' => sprintf('buyer%d@example.com', $i),
                 'country' => 'DE',

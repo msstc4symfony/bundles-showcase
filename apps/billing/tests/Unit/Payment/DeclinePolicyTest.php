@@ -35,6 +35,11 @@ final class DeclinePolicyTest extends TestCase
         self::assertTrue(new DeclinePolicy(100000)->approves(5000, AccountNumber::from('03100643000000017300'), Bik::from('044525225')));
     }
 
+    public function testDeclinesATreasuryAccountAboveTheLimit(): void
+    {
+        self::assertFalse(new DeclinePolicy(100000)->approves(100001, AccountNumber::from('03100643000000017300'), Bik::from('044525225')));
+    }
+
     public function testStillDeclinesAValidRussianAccountAboveTheLimit(): void
     {
         self::assertFalse(new DeclinePolicy(100000)->approves(100001, AccountNumber::from('40702810138250123017'), Bik::from('044525225')));
