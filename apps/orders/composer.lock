@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d200360fa511108da17208e642556cc3",
+    "content-hash": "ab00ef8b6189596ba66ddfb4b48bbe99",
     "packages": [
         {
             "name": "baldinof/roadrunner-bundle",
@@ -11688,7 +11688,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-09-25T09:31:51+00:00"
+            "time": "2026-09-25T09:31:51+00:00",
+            "published-time": "2026-09-25T09:32:03+00:00"
         },
         {
             "name": "phpstan/phpstan-doctrine",

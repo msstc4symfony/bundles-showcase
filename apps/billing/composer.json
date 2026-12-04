@@ -97,51 +97,6 @@
             "require": "8.1.*"
         }
     },
-    "repositories": [{
-        "name": "tracing-bridge-otlp",
-        "type": "vcs",
-        "url": "https://github.com/msstc4symfony/tracing-bridge-otlp"
-    },{
-        "name": "metrics-bridge-profiling",
-        "type": "vcs",
-        "url": "https://github.com/msstc4symfony/metrics-bridge-profiling"
-    },{
-        "name": "profiling-bundle",
-        "type": "vcs",
-        "url": "https://github.com/msstc4symfony/profiling-bundle"
-    },{
-        "name": "healthcheck-bundle",
-        "type": "vcs",
-        "url": "https://github.com/msstc4symfony/healthcheck-bundle"
-    },{
-        "name": "metrics-bundle",
-        "type": "vcs",
-        "url": "https://github.com/msstc4symfony/metrics-bundle"
-    },{
-        "name": "tracing-bundle",
-        "type": "vcs",
-        "url": "https://github.com/msstc4symfony/tracing-bundle"
-    },{
-        "name": "logger-bundle",
-        "type": "vcs",
-        "url": "https://github.com/msstc4symfony/logger-bundle"
-    },{
-        "name": "sql-labeller",
-        "type": "vcs",
-        "url": "https://github.com/msstc4symfony/sql-labeller"
-    },{
-        "name": "metrics-bridge-healthcheck",
-        "type": "vcs",
-        "url": "https://github.com/msstc4symfony/metrics-bridge-healthcheck"
-    },{
-        "name": "tracing-bridge-profiling",
-        "type": "vcs",
-        "url": "https://github.com/msstc4symfony/tracing-bridge-profiling"
-    },{
-        "name": "slo-bundle",
-        "type": "vcs",
-        "url": "https://github.com/msstc4symfony/slo-bundle"
-    }],
     "require-dev": {
         "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan": "^2.2",

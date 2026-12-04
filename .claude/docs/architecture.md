@@ -126,11 +126,11 @@ Loki не опубликован. Локально у владельца 8080 и
 - `make check`: на каждое приложение `cache:warmup --env=test`, test-БД + миграции, PHPStan (level 9, контейнер **test**),
   PHPUnit; затем PHPStan e2e, cs-fixer, Rector dry-run. Нужен Postgres на `127.0.0.1:5432`.
 - CI: `quality.yml` (матрица приложений + e2e-static + style), `e2e.yml` (весь стек + Behat, `@chaos` отдельным прогоном).
-- Версии бандлов — релизные теги из публичных GitHub-репозиториев (`vcs`), обновляет bundle-updates.
+- Версии бандлов — релизные теги с Packagist (с 2026-12-04 UTC; раньше — vcs-репозитории GitHub), обновляет bundle-updates.
   Ограничения — нижние границы последних релизов (composer `bump-after-update`); с 2026-10-23 UTC: healthcheck ^2.2,
   logger ^2.1, metrics ^2.2.1, profiling ^2.2, tracing ^2.1.3, metrics-bridge-profiling ^2.0, `logic-bundle ^2.0` (orders; на rc.1 через
   `^2.0@rc` до финального тега 2026-10-23 UTC), бриджи logic ^2.0.1, новые metrics-bridge-healthcheck ^1.0 и tracing-bridge-profiling ^1.1 (все приложения),
-  sql-labeller ^1.0 (транзитивно через metrics, нужен vcs-репозиторий). Полигон остаётся на PHP 8.5.
+  sql-labeller ^1.0 (транзитивно через metrics). Полигон остаётся на PHP 8.5.
   С 2026-10-26 UTC: tracing ^2.3.0 (флаг random, `ot=th` при ratio < 1 — showcase ratio не задаёт, провод `03`
   без tracestate), tracing-bridge-otlp ^1.1.0 (`pause_pool`; showcase его не задаёт — пауза в файлах, по контейнеру).
   С 2026-11-22 UTC: metrics ^2.3 (роутерные 404 и error-страницы попадают в `http_response`, см. known-issues).

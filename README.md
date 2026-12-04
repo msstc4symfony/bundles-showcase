@@ -302,7 +302,7 @@ ticket resolves once `rate6h` no longer sees the history.
    'symfony/*' --with-dependencies` in the three apps and in `e2e` (bundle releases, Symfony patch and security
    releases, within the constraints) and commits the result to the `bundle-updates` branch. Other vendors are left
    out on purpose: they would reach `main` without anyone reviewing them; update them by hand. Dependabot is not
-   used: it does not see releases of packages installed from `vcs` repositories, and it may not open pull requests
+   used: it may not open pull requests
    here. Docker images (`docker/php/Dockerfile`, `compose.yaml`, checked by `make image-pins`) and the actions are
    bumped by hand; Dependabot alerts are on and name a vulnerable dependency.
 3. The same run gates that commit with `quality` (PHPStan and PHPUnit per app) and `e2e` (the full stack plus

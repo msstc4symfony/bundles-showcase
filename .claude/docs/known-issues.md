@@ -126,7 +126,7 @@
 - Prometheus/Alloy ходят в Docker через `tecnativa/docker-socket-proxy` (только GET containers и networks):
   `docker_sd` и `discovery.docker` без `NETWORKS=1` получают 403 и молча не находят ни одного таргета.
 
-## Обновления бандлов: Dependabot не видит vcs-релизы (2026-10-02 UTC)
+## Обновления бандлов: Dependabot не видел vcs-релизы (2026-10-02 UTC; с 2026-12-04 пакеты на Packagist, vcs-записи убраны)
 
 - Dependabot отработал после релиза tracing-bundle (run 2026-10-02T08:42Z, success), но PR не открыл —
   риск 4 спека подтвердился. Обновления бандлов делает `.github/workflows/bundle-updates.yml`.
