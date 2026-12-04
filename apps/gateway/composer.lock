@@ -433,8 +433,8 @@
             "type": "symfony-bundle",
             "extra": {
                 "symfony": {
-                    "allow-contrib": false,
-                    "require": "^7.4|^8.0"
+                    "require": "^7.4|^8.0",
+                    "allow-contrib": false
                 }
             },
             "autoload": {
@@ -442,19 +442,7 @@
                     "Msstc4Symfony\\HealthCheckBundle\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Msstc4Symfony\\HealthCheckBundle\\Test\\": "tests/"
-                }
-            },
-            "scripts": {
-                "healthcheck:readiness": [
-                    "./bin/console healthcheck:readiness"
-                ],
-                "healthcheck:liveliness": [
-                    "./bin/console healthcheck:liveliness"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -473,7 +461,8 @@
             "support": {
                 "source": "https://github.com/msstc4symfony/healthcheck-bundle/tree/v2.3.0"
             },
-            "time": "2026-10-23T18:51:17+00:00"
+            "time": "2026-10-23T18:51:17+00:00",
+            "published-time": "2026-12-04T05:51:50+00:00"
         },
         {
             "name": "msstc4symfony/logger-bundle",
@@ -518,8 +507,8 @@
             "type": "symfony-bundle",
             "extra": {
                 "symfony": {
-                    "allow-contrib": false,
-                    "require": "^7.4|^8.0"
+                    "require": "^7.4|^8.0",
+                    "allow-contrib": false
                 }
             },
             "autoload": {
@@ -527,11 +516,7 @@
                     "Msstc4Symfony\\LoggerBundle\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Msstc4Symfony\\LoggerBundle\\Test\\": "tests/"
-                }
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -550,7 +535,8 @@
             "support": {
                 "source": "https://github.com/msstc4symfony/logger-bundle/tree/v2.1.1"
             },
-            "time": "2026-11-27T11:03:03+00:00"
+            "time": "2026-11-27T11:03:03+00:00",
+            "published-time": "2026-12-04T05:51:50+00:00"
         },
         {
             "name": "msstc4symfony/metrics-bridge-healthcheck",
@@ -599,8 +585,8 @@
             "type": "symfony-bundle",
             "extra": {
                 "symfony": {
-                    "allow-contrib": false,
-                    "require": "^7.4|^8.0"
+                    "require": "^7.4|^8.0",
+                    "allow-contrib": false
                 }
             },
             "autoload": {
@@ -608,11 +594,7 @@
                     "Msstc4Symfony\\MetricsBridgeHealthcheck\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Msstc4Symfony\\MetricsBridgeHealthcheck\\Test\\": "tests/"
-                }
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -624,17 +606,18 @@
             ],
             "description": "Exports msstc4symfony/healthcheck-bundle probe and checker results as msstc4symfony/metrics-bundle Prometheus metrics",
             "keywords": [
+                "Metrics",
                 "healthcheck",
-                "metrics",
                 "php",
                 "prometheus",
                 "symfony"
             ],
             "support": {
-                "source": "https://github.com/msstc4symfony/metrics-bridge-healthcheck/tree/v1.0.0",
-                "issues": "https://github.com/msstc4symfony/metrics-bridge-healthcheck/issues"
+                "issues": "https://github.com/msstc4symfony/metrics-bridge-healthcheck/issues",
+                "source": "https://github.com/msstc4symfony/metrics-bridge-healthcheck/tree/v1.0.0"
             },
-            "time": "2026-10-22T08:19:05+00:00"
+            "time": "2026-10-22T08:19:05+00:00",
+            "published-time": "2026-12-04T05:52:20+00:00"
         },
         {
             "name": "msstc4symfony/metrics-bridge-profiling",
@@ -681,8 +664,8 @@
             "type": "symfony-bundle",
             "extra": {
                 "symfony": {
-                    "allow-contrib": false,
-                    "require": "^7.4|^8.0"
+                    "require": "^7.4|^8.0",
+                    "allow-contrib": false
                 }
             },
             "autoload": {
@@ -690,11 +673,7 @@
                     "Msstc4Symfony\\MetricsBridgeProfiling\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Msstc4Symfony\\MetricsBridgeProfiling\\Test\\": "tests/"
-                }
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -706,7 +685,7 @@
             ],
             "description": "Exports msstc4symfony/profiling-bundle span durations as msstc4symfony/metrics-bundle Prometheus metrics",
             "keywords": [
-                "metrics",
+                "Metrics",
                 "php",
                 "profiling",
                 "prometheus",
@@ -715,7 +694,8 @@
             "support": {
                 "source": "https://github.com/msstc4symfony/metrics-bridge-profiling/tree/v2.0.0"
             },
-            "time": "2026-10-20T10:54:42+00:00"
+            "time": "2026-10-20T10:54:42+00:00",
+            "published-time": "2026-12-04T05:52:33+00:00"
         },
         {
             "name": "msstc4symfony/metrics-bundle",
@@ -777,8 +757,8 @@
             "type": "symfony-bundle",
             "extra": {
                 "symfony": {
-                    "allow-contrib": false,
-                    "require": "^7.4|^8.0"
+                    "require": "^7.4|^8.0",
+                    "allow-contrib": false
                 }
             },
             "autoload": {
@@ -786,11 +766,7 @@
                     "Msstc4Symfony\\MetricsBundle\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Msstc4Symfony\\MetricsBundle\\Test\\": "tests/"
-                }
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -802,14 +778,15 @@
             ],
             "description": "Metrics bundle",
             "keywords": [
-                "metrics",
+                "Metrics",
                 "php",
                 "symfony"
             ],
             "support": {
                 "source": "https://github.com/msstc4symfony/metrics-bundle/tree/v2.3.3"
             },
-            "time": "2026-11-30T08:20:36+00:00"
+            "time": "2026-11-30T08:20:36+00:00",
+            "published-time": "2026-12-04T05:52:06+00:00"
         },
         {
             "name": "msstc4symfony/profiling-bundle",
@@ -871,8 +848,8 @@
             "type": "symfony-bundle",
             "extra": {
                 "symfony": {
-                    "allow-contrib": false,
-                    "require": "^7.4|^8.0"
+                    "require": "^7.4|^8.0",
+                    "allow-contrib": false
                 }
             },
             "autoload": {
@@ -880,11 +857,7 @@
                     "Msstc4Symfony\\ProfilingBundle\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Msstc4Symfony\\ProfilingBundle\\Test\\": "tests/"
-                }
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -903,7 +876,8 @@
             "support": {
                 "source": "https://github.com/msstc4symfony/profiling-bundle/tree/v2.3.1"
             },
-            "time": "2026-10-27T06:27:45+00:00"
+            "time": "2026-10-27T06:27:45+00:00",
+            "published-time": "2026-12-04T05:52:08+00:00"
         },
         {
             "name": "msstc4symfony/slo-bundle",
@@ -957,8 +931,8 @@
             "type": "symfony-bundle",
             "extra": {
                 "symfony": {
-                    "allow-contrib": false,
-                    "require": "^7.4|^8.0"
+                    "require": "^7.4|^8.0",
+                    "allow-contrib": false
                 }
             },
             "autoload": {
@@ -966,11 +940,7 @@
                     "Msstc4Symfony\\SloBundle\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Msstc4Symfony\\SloBundle\\Test\\": "tests/"
-                }
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -986,10 +956,11 @@
                 "symfony"
             ],
             "support": {
-                "source": "https://github.com/msstc4symfony/slo-bundle/tree/v1.5.0",
-                "issues": "https://github.com/msstc4symfony/slo-bundle/issues"
+                "issues": "https://github.com/msstc4symfony/slo-bundle/issues",
+                "source": "https://github.com/msstc4symfony/slo-bundle/tree/v1.5.0"
             },
-            "time": "2026-12-01T05:45:22+00:00"
+            "time": "2026-12-01T05:45:22+00:00",
+            "published-time": "2026-12-04T05:52:17+00:00"
         },
         {
             "name": "msstc4symfony/sql-labeller",
@@ -1028,11 +999,7 @@
                     "Msstc4Symfony\\SqlLabeller\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Msstc4Symfony\\SqlLabeller\\Test\\": "tests/"
-                }
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -1044,17 +1011,18 @@
             ],
             "description": "Statement type and table of an SQL string, for metric labels and span names",
             "keywords": [
+                "Metrics",
                 "doctrine",
-                "metrics",
                 "php",
                 "profiling",
                 "sql"
             ],
             "support": {
-                "source": "https://github.com/msstc4symfony/sql-labeller/tree/v1.0.0",
-                "issues": "https://github.com/msstc4symfony/sql-labeller/issues"
+                "issues": "https://github.com/msstc4symfony/sql-labeller/issues",
+                "source": "https://github.com/msstc4symfony/sql-labeller/tree/v1.0.0"
             },
-            "time": "2026-10-22T12:05:55+00:00"
+            "time": "2026-10-22T12:05:55+00:00",
+            "published-time": "2026-12-03T19:28:50+00:00"
         },
         {
             "name": "msstc4symfony/tracing-bridge-otlp",
@@ -1120,8 +1088,8 @@
             "type": "symfony-bundle",
             "extra": {
                 "symfony": {
-                    "allow-contrib": false,
-                    "require": "^7.4|^8.0"
+                    "require": "^7.4|^8.0",
+                    "allow-contrib": false
                 }
             },
             "autoload": {
@@ -1129,11 +1097,7 @@
                     "Msstc4Symfony\\TracingBridgeOtlp\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Msstc4Symfony\\TracingBridgeOtlp\\Test\\": "tests/"
-                }
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -1153,10 +1117,11 @@
                 "tracing"
             ],
             "support": {
-                "source": "https://github.com/msstc4symfony/tracing-bridge-otlp/tree/v1.2.2",
-                "issues": "https://github.com/msstc4symfony/tracing-bridge-otlp/issues"
+                "issues": "https://github.com/msstc4symfony/tracing-bridge-otlp/issues",
+                "source": "https://github.com/msstc4symfony/tracing-bridge-otlp/tree/v1.2.2"
             },
-            "time": "2026-10-27T07:32:58+00:00"
+            "time": "2026-10-27T07:32:58+00:00",
+            "published-time": "2026-12-04T05:53:03+00:00"
         },
         {
             "name": "msstc4symfony/tracing-bridge-profiling",
@@ -1204,8 +1169,8 @@
             "type": "symfony-bundle",
             "extra": {
                 "symfony": {
-                    "allow-contrib": false,
-                    "require": "^7.4|^8.0"
+                    "require": "^7.4|^8.0",
+                    "allow-contrib": false
                 }
             },
             "autoload": {
@@ -1213,11 +1178,7 @@
                     "Msstc4Symfony\\TracingBridgeProfiling\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Msstc4Symfony\\TracingBridgeProfiling\\Test\\": "tests/"
-                }
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -1235,10 +1196,11 @@
                 "tracing"
             ],
             "support": {
-                "source": "https://github.com/msstc4symfony/tracing-bridge-profiling/tree/v1.3.0",
-                "issues": "https://github.com/msstc4symfony/tracing-bridge-profiling/issues"
+                "issues": "https://github.com/msstc4symfony/tracing-bridge-profiling/issues",
+                "source": "https://github.com/msstc4symfony/tracing-bridge-profiling/tree/v1.3.0"
             },
-            "time": "2026-10-27T06:39:33+00:00"
+            "time": "2026-10-27T06:39:33+00:00",
+            "published-time": "2026-12-04T05:53:08+00:00"
         },
         {
             "name": "msstc4symfony/tracing-bundle",
@@ -1287,8 +1249,8 @@
             "type": "symfony-bundle",
             "extra": {
                 "symfony": {
-                    "allow-contrib": false,
-                    "require": "^7.4|^8.0"
+                    "require": "^7.4|^8.0",
+                    "allow-contrib": false
                 }
             },
             "autoload": {
@@ -1296,11 +1258,7 @@
                     "Msstc4Symfony\\TracingBundle\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Msstc4Symfony\\TracingBundle\\Test\\": "tests/"
-                }
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -1319,7 +1277,8 @@
             "support": {
                 "source": "https://github.com/msstc4symfony/tracing-bundle/tree/v2.4.0"
             },
-            "time": "2026-10-27T06:02:57+00:00"
+            "time": "2026-10-27T06:02:57+00:00",
+            "published-time": "2026-12-04T05:52:24+00:00"
         },
         {
             "name": "nyholm/psr7",
@@ -1547,16 +1506,16 @@
         },
         {
             "name": "open-telemetry/context",
-            "version": "1.6.0",
+            "version": "1.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/opentelemetry-php/context.git",
-                "reference": "711e7291d9cf8a984c059c5afd926e45ab444b7f"
+                "reference": "7105441b23cfa89fed4c701465648db7a973d945"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/opentelemetry-php/context/zipball/711e7291d9cf8a984c059c5afd926e45ab444b7f",
-                "reference": "711e7291d9cf8a984c059c5afd926e45ab444b7f",
+                "url": "https://api.github.com/repos/opentelemetry-php/context/zipball/7105441b23cfa89fed4c701465648db7a973d945",
+                "reference": "7105441b23cfa89fed4c701465648db7a973d945",
                 "shasum": ""
             },
             "require": {
@@ -1568,7 +1527,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "1.6.x-dev"
+                    "dev-main": "1.7.x-dev"
                 }
             },
             "autoload": {
@@ -1601,27 +1560,27 @@
                 "issues": "https://github.com/open-telemetry/opentelemetry-php/issues",
                 "source": "https://github.com/open-telemetry/opentelemetry-php"
             },
-            "time": "2026-11-05T11:54:49+00:00",
-            "published-time": "2026-11-05T12:00:45+00:00"
+            "time": "2026-12-04T01:41:45+00:00",
+            "published-time": "2026-12-04T01:55:20+00:00"
         },
         {
             "name": "open-telemetry/exporter-otlp",
-            "version": "1.6.0",
+            "version": "1.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/opentelemetry-php/exporter-otlp.git",
-                "reference": "78c5ce7646b34b3af449808769eb24430a848049"
+                "reference": "922901d9c349a55343a1156922ca545915b44b54"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/opentelemetry-php/exporter-otlp/zipball/78c5ce7646b34b3af449808769eb24430a848049",
-                "reference": "78c5ce7646b34b3af449808769eb24430a848049",
+                "url": "https://api.github.com/repos/opentelemetry-php/exporter-otlp/zipball/922901d9c349a55343a1156922ca545915b44b54",
+                "reference": "922901d9c349a55343a1156922ca545915b44b54",
                 "shasum": ""
             },
             "require": {
-                "open-telemetry/api": "^1.0",
+                "open-telemetry/api": "^1.11",
                 "open-telemetry/gen-otlp-protobuf": "^1.11.1",
-                "open-telemetry/sdk": "^1.17",
+                "open-telemetry/sdk": "^1.19",
                 "php": "^8.2",
                 "php-http/discovery": "^1.14",
                 "tbachert/spi": "^1.0.5"
@@ -1634,7 +1593,7 @@
                     ]
                 },
                 "branch-alias": {
-                    "dev-main": "1.6.x-dev"
+                    "dev-main": "1.7.x-dev"
                 }
             },
             "autoload": {
@@ -1672,8 +1631,8 @@
                 "issues": "https://github.com/open-telemetry/opentelemetry-php/issues",
                 "source": "https://github.com/open-telemetry/opentelemetry-php"
             },
-            "time": "2026-11-19T08:10:15+00:00",
-            "published-time": "2026-11-19T08:15:24+00:00"
+            "time": "2026-12-04T01:41:45+00:00",
+            "published-time": "2026-12-04T01:55:17+00:00"
         },
         {
             "name": "open-telemetry/gen-otlp-protobuf",
@@ -1744,16 +1703,16 @@
         },
         {
             "name": "open-telemetry/sdk",
-            "version": "1.18.0",
+            "version": "1.19.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/opentelemetry-php/sdk.git",
-                "reference": "d6a4c614f217f8492ab2e15f6ec00021c9b026ea"
+                "reference": "39370f4fd2a5e567bd1742923bfeb408b29b0bc5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/opentelemetry-php/sdk/zipball/d6a4c614f217f8492ab2e15f6ec00021c9b026ea",
-                "reference": "d6a4c614f217f8492ab2e15f6ec00021c9b026ea",
+                "url": "https://api.github.com/repos/opentelemetry-php/sdk/zipball/39370f4fd2a5e567bd1742923bfeb408b29b0bc5",
+                "reference": "39370f4fd2a5e567bd1742923bfeb408b29b0bc5",
                 "shasum": ""
             },
             "require": {
@@ -1801,7 +1760,7 @@
                     ]
                 },
                 "branch-alias": {
-                    "dev-main": "1.18.x-dev"
+                    "dev-main": "1.19.x-dev"
                 }
             },
             "autoload": {
@@ -1841,8 +1800,8 @@
                 "issues": "https://github.com/open-telemetry/opentelemetry-php/issues",
                 "source": "https://github.com/open-telemetry/opentelemetry-php"
             },
-            "time": "2026-11-26T01:07:02+00:00",
-            "published-time": "2026-11-26T01:12:08+00:00"
+            "time": "2026-12-04T01:41:45+00:00",
+            "published-time": "2026-12-04T01:55:16+00:00"
         },
         {
             "name": "open-telemetry/sem-conv",
