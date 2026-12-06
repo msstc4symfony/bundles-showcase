@@ -9,6 +9,10 @@ use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use InvalidArgumentException;
+use MSSTC4PHP\ValueObject\Crypto\Doctrine\Orm\EvmAddressType;
+use MSSTC4PHP\ValueObject\Crypto\Doctrine\Orm\TronAddressType;
+use MSSTC4PHP\ValueObject\Crypto\Evm\Address as EvmAddress;
+use MSSTC4PHP\ValueObject\Crypto\Tron\Address as TronAddress;
 use MSSTC4PHP\ValueObject\Doctrine\Orm\BicType;
 use MSSTC4PHP\ValueObject\Doctrine\Orm\Embeddable\MoneyAmount;
 use MSSTC4PHP\ValueObject\Doctrine\Orm\IbanType;
@@ -61,13 +65,17 @@ final readonly class Payment
         private ?AccountNumber $ruAccount = null,
         #[ORM\Column(type: RuBikType::NAME, nullable: true)]
         private ?Bik $bik = null,
+        #[ORM\Column(type: TronAddressType::NAME, nullable: true)]
+        private ?TronAddress $tronAddress = null,
+        #[ORM\Column(type: EvmAddressType::NAME, nullable: true)]
+        private ?EvmAddress $evmAddress = null,
     ) {
         if (!Uuid::isValid($orderId)) {
             throw new InvalidArgumentException('The order id must be a UUID.');
         }
 
-        if (\count(array_filter([$iban instanceof Iban, $maskedCard !== null, $ruAccount instanceof AccountNumber])) > 1) {
-            throw new InvalidArgumentException('A payment is by bank account, by Russian bank details or by card, not several.');
+        if (\count(array_filter([$iban instanceof Iban, $maskedCard !== null, $ruAccount instanceof AccountNumber, $tronAddress instanceof TronAddress, $evmAddress instanceof EvmAddress])) > 1) {
+            throw new InvalidArgumentException('A payment is by bank account, by Russian bank details, by card or to one USDT address, not several.');
         }
 
         if ($ruAccount instanceof AccountNumber !== $bik instanceof Bik) {
@@ -113,6 +121,16 @@ final readonly class Payment
     public function bik(): ?Bik
     {
         return $this->bik;
+    }
+
+    public function tronAddress(): ?TronAddress
+    {
+        return $this->tronAddress;
+    }
+
+    public function evmAddress(): ?EvmAddress
+    {
+        return $this->evmAddress;
     }
 
     public function maskedCard(): ?string

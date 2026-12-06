@@ -27,8 +27,10 @@ final class CreateOrderIndexCommandTest extends KernelTestCase
                     'amount' => ['type' => 'scaled_float', 'scaling_factor' => 100],
                     'createdAt' => ['type' => 'date'],
                     'currency' => ['type' => 'keyword'],
+                    'invoiceTypeCode' => ['type' => 'keyword'],
                     'buyerCountry' => ['type' => 'keyword'],
                     'buyerVatNumber' => ['type' => 'keyword'],
+                    'buyerAddress' => ['type' => 'keyword', 'index' => false],
                     'items' => ['type' => 'nested', 'properties' => [
                         'gtin' => ['type' => 'keyword'],
                         'isbn' => ['type' => 'keyword'],

@@ -67,6 +67,35 @@
 - Колонки: orders `payment_ru_account VARCHAR(20)`, `payment_bik VARCHAR(9)`; billing `ru_account`, `bik` (миграции `Version20261201120000`).
 - Выкатка: billing раньше orders; старый billing игнорирует новые поля и одобрил бы неверный ключ.
 
+## Почтовый адрес, e-invoicing, USDT (vo-postal / vo-einvoicing / vo-crypto 0.1, vo-base-bundle 2.4)
+
+- `buyer.address` — **не** VO в `Input`: форма запроса `{lines, locality, postalCode?, …}` без страны (страна —
+  `buyer.country`), а кодек `PostalAddressCodec` ждёт `{country, line1..line4, …}`. Поэтому `AddressInput` (строки) +
+  `BuyerInput::validateAddress()` (Callback) строит `PostalAddress::of()` и ловит исключения библиотеки:
+  `InvalidPostalCodeException` → `buyer.address.postalCode`, `InvalidPostalAddressException` → `buyer.address`. Свои
+  Count/Length не ставить: библиотека выбрасывает пустые строки до подсчёта (5 строк с одной пустой — валидно).
+- `Postal\Codecs` в `codec_providers` нужен сериализатору (`PostalAddressSerializerTest`), не запросу и не Messenger:
+  ни одно сообщение адрес не несёт. Doctrine-тип `postal_address` берёт кодек сам (TEXT с JSON кодека).
+- `Buyer` (embeddable) отказывает адресу другой страны (`InvalidArgumentException`); гидратация конструктор не зовёт.
+- Маскирование: POST — полный адрес (`buyer.address`, `postalCode` = `code()`, национальная форма) + `maskedAddress`;
+  `GET /orders/{id}` (`OrderView::withoutContact`) — `address: null`, `maskedAddress`; by-vat — ничего (сознательно
+  строже брифа); лог Action — `buyer_address` (masked) в `OutputLogBuilder`; ES — `buyerAddress` (masked, `index: false`).
+- **Redis gateway**: запрос — только HMAC, но сохранённый на 24 ч ответ POST содержит полный адрес и EM-адрес (как
+  e-mail и имя раньше). Маскировать нельзя, не изменив ответ повторного запроса.
+- `ElectronicAddress` не `Maskable`: `Buyer::maskedElectronicAddress()` прячет идентификатор только схемы `EM` (`EM:***`),
+  ICD-схемы (`0088:<GLN>`) — бизнес-идентификаторы, показываются целиком. В ES не попадает.
+- `invoiceTypeCode`: колонка NOT NULL DEFAULT '380' (маппинг `options: ['default' => '380']`), отсутствие в запросе → 380.
+- USDT: `UsdtNetwork` (enum `tron|ethereum` → `Network::Tron|Evm`), сеть называет клиент, `AddressParser::tryParse()` в
+  Callback `UsdtInput` (422 `payment.usdt.address`, без эха), неизвестная сеть — ошибка денормализации enum
+  (`payment.usdt.network`, «unexpected type», без значения). Две колонки (`payment_tron_address VARCHAR(34)`,
+  `payment_evm_address VARCHAR(42)`; billing `tron_address`, `evm_address`) и два поля `ProcessPayment` (`tronAddress`,
+  `evmAddress`): union-тип в сообщении нормализатор не восстановит.
+- Тестовые адреса — производные, не кошельки: 20 байт `0123456789abcdef0123456789abcdef01234567` → Tron
+  `TA5DvvvmYbS75o3DKtgy2ATAGVHhpFkRLe` (hex-ввод `41…` тоже принимается), EVM `0x0123456789abcDEF0123456789abCDef01234567`.
+  Почтовый адрес — `Musterstraße 1, 12345 Musterstadt`, GLN `4000001000005` (вычислен по mod 10).
+- Миграции `Version20261206060000` (orders, billing). Проверка соответствия маппингу без Postgres: объявления колонок
+  через `Type::getSQLDeclaration()` с `PostgreSQLPlatform` (SchemaTool без БД не работает — лезет в соединение).
+
 ## Тесты без Postgres
 
 Интеграционные тесты orders/billing, которым нужна БД, локально можно прогнать на SQLite:

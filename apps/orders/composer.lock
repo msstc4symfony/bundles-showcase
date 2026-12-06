@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ab00ef8b6189596ba66ddfb4b48bbe99",
+    "content-hash": "22efa0c3e159214f6e929cd33d38efe8",
     "packages": [
         {
             "name": "baldinof/roadrunner-bundle",
@@ -2136,16 +2136,16 @@
         },
         {
             "name": "msstc4php/vo-base-bundle",
-            "version": "v2.3.1",
+            "version": "v2.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/msstc4php/vo-base-bundle.git",
-                "reference": "9164bb7c79a04f4248df9b904943a3b909072f34"
+                "reference": "228e4020fd7843efa12c0e9218f6a9caaf996a5e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/msstc4php/vo-base-bundle/zipball/9164bb7c79a04f4248df9b904943a3b909072f34",
-                "reference": "9164bb7c79a04f4248df9b904943a3b909072f34",
+                "url": "https://api.github.com/repos/msstc4php/vo-base-bundle/zipball/228e4020fd7843efa12c0e9218f6a9caaf996a5e",
+                "reference": "228e4020fd7843efa12c0e9218f6a9caaf996a5e",
                 "shasum": ""
             },
             "require": {
@@ -2177,11 +2177,14 @@
             },
             "suggest": {
                 "msstc4php/vo-base-doctrine": "To have the bundle register the Doctrine ORM/ODM types as well.",
+                "msstc4php/vo-crypto-doctrine": "To have the bundle register the crypto Doctrine types as well.",
                 "msstc4php/vo-documents-doctrine": "To have the bundle register the identity-document Doctrine types as well.",
+                "msstc4php/vo-einvoicing-doctrine": "To have the bundle register the e-invoicing Doctrine types as well.",
                 "msstc4php/vo-finance-doctrine": "To have the bundle register the finance Doctrine types as well.",
                 "msstc4php/vo-gs1-doctrine": "To have the bundle register the GS1 Doctrine types as well.",
                 "msstc4php/vo-identifiers-doctrine": "To have the bundle register the identifier Doctrine types as well.",
                 "msstc4php/vo-organisations-doctrine": "To have the bundle register the organisation Doctrine types as well.",
+                "msstc4php/vo-postal-doctrine": "To have the bundle register the postal Doctrine types as well.",
                 "symfony/validator": "To validate raw input against value object rules via constraints."
             },
             "type": "symfony-bundle",
@@ -2220,9 +2223,9 @@
             ],
             "support": {
                 "issues": "https://github.com/msstc4php/vo-base-bundle/issues",
-                "source": "https://github.com/msstc4php/vo-base-bundle/tree/v2.3.1"
+                "source": "https://github.com/msstc4php/vo-base-bundle/tree/v2.4.0"
             },
-            "time": "2026-12-01T07:45:12+00:00"
+            "time": "2026-12-05T06:06:25+00:00"
         },
         {
             "name": "msstc4php/vo-base-doctrine",
@@ -2306,6 +2309,161 @@
                 "source": "https://github.com/msstc4php/vo-base-doctrine/tree/v1.3.1"
             },
             "time": "2026-12-01T04:42:08+00:00"
+        },
+        {
+            "name": "msstc4php/vo-crypto",
+            "version": "v0.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/msstc4php/vo-crypto.git",
+                "reference": "906a603eefde5c7c7d26d483b347c924fcaf2f7b"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/msstc4php/vo-crypto/zipball/906a603eefde5c7c7d26d483b347c924fcaf2f7b",
+                "reference": "906a603eefde5c7c7d26d483b347c924fcaf2f7b",
+                "shasum": ""
+            },
+            "require": {
+                "ext-bcmath": "*",
+                "msstc4php/vo-base": "^1.4",
+                "php": ">=8.4"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.76",
+                "phpstan/extension-installer": "^1.4",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpunit/phpunit": ">=11.0",
+                "rector/rector": "^2.1",
+                "roave/security-advisories": "dev-latest"
+            },
+            "type": "library",
+            "extra": {
+                "bundle-standard": {
+                    "kind": "library",
+                    "runtime": "php84"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "MSSTC4PHP\\ValueObject\\Crypto\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Maxim Shamaev",
+                    "email": "maxim.shamaev@gmail.com"
+                }
+            ],
+            "description": "Value objects for cryptocurrency wallet addresses: Bitcoin, Litecoin, Bitcoin Cash CashAddr, EVM (EIP-55), Tron, Solana, XRP and TON, each checked with its network's own checksum.",
+            "keywords": [
+                "bech32",
+                "bitcoin",
+                "bitcoin-cash",
+                "crypto",
+                "cryptocurrency",
+                "ddd",
+                "eip-55",
+                "ethereum",
+                "evm",
+                "litecoin",
+                "solana",
+                "ton",
+                "tron",
+                "value-object",
+                "wallet-address",
+                "xrp"
+            ],
+            "support": {
+                "issues": "https://github.com/msstc4php/vo-crypto/issues",
+                "source": "https://github.com/msstc4php/vo-crypto/tree/v0.1.0"
+            },
+            "time": "2026-12-04T13:46:37+00:00"
+        },
+        {
+            "name": "msstc4php/vo-crypto-doctrine",
+            "version": "v0.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/msstc4php/vo-crypto-doctrine.git",
+                "reference": "e4c69099679d181855c590f41bff8e293e52a4fa"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/msstc4php/vo-crypto-doctrine/zipball/e4c69099679d181855c590f41bff8e293e52a4fa",
+                "reference": "e4c69099679d181855c590f41bff8e293e52a4fa",
+                "shasum": ""
+            },
+            "require": {
+                "msstc4php/vo-base-doctrine": "^1.3",
+                "msstc4php/vo-crypto": "^0.1",
+                "php": ">=8.4"
+            },
+            "require-dev": {
+                "doctrine/dbal": "^4.4",
+                "doctrine/mongodb-odm": "^2.9",
+                "doctrine/orm": "^3.3",
+                "friendsofphp/php-cs-fixer": "^3.76",
+                "phpstan/extension-installer": "^1.4",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-doctrine": "^2.0",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpunit/phpunit": ">=11.0",
+                "rector/rector": "^2.1",
+                "roave/security-advisories": "dev-latest"
+            },
+            "suggest": {
+                "doctrine/dbal": "To persist the crypto address value objects as Doctrine ORM column types.",
+                "doctrine/mongodb-odm": "To persist the crypto address value objects with Doctrine MongoDB ODM.",
+                "doctrine/orm": "To map the crypto address value objects with Doctrine ORM."
+            },
+            "type": "library",
+            "extra": {
+                "bundle-standard": {
+                    "kind": "library",
+                    "runtime": "php84"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "MSSTC4PHP\\ValueObject\\Crypto\\Doctrine\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Maxim Shamaev",
+                    "email": "maxim.shamaev@gmail.com"
+                }
+            ],
+            "description": "Doctrine ORM and MongoDB ODM types for msstc4php/vo-crypto.",
+            "keywords": [
+                "Bridge",
+                "crypto",
+                "cryptocurrency",
+                "dbal",
+                "ddd",
+                "doctrine",
+                "mongodb-odm",
+                "orm",
+                "value-object",
+                "wallet-address"
+            ],
+            "support": {
+                "issues": "https://github.com/msstc4php/vo-crypto-doctrine/issues",
+                "source": "https://github.com/msstc4php/vo-crypto-doctrine/tree/v0.1.0"
+            },
+            "time": "2026-12-04T13:46:37+00:00"
         },
         {
             "name": "msstc4php/vo-documents",
@@ -2461,6 +2619,155 @@
                 "source": "https://github.com/msstc4php/vo-documents-doctrine/tree/v1.0.1"
             },
             "time": "2026-12-01T04:42:09+00:00"
+        },
+        {
+            "name": "msstc4php/vo-einvoicing",
+            "version": "v0.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/msstc4php/vo-einvoicing.git",
+                "reference": "e95a97a9e7f33bf6e3d2295f8051aa376ec8ceb3"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/msstc4php/vo-einvoicing/zipball/e95a97a9e7f33bf6e3d2295f8051aa376ec8ceb3",
+                "reference": "e95a97a9e7f33bf6e3d2295f8051aa376ec8ceb3",
+                "shasum": ""
+            },
+            "require": {
+                "msstc4php/vo-base": "^1.4",
+                "php": ">=8.4"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.76",
+                "phpstan/extension-installer": "^1.4",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpunit/phpunit": ">=11.0",
+                "rector/rector": "^2.1",
+                "roave/security-advisories": "dev-latest"
+            },
+            "type": "library",
+            "extra": {
+                "bundle-standard": {
+                    "kind": "library",
+                    "runtime": "php84"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "MSSTC4PHP\\ValueObject\\EInvoicing\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Maxim Shamaev",
+                    "email": "maxim.shamaev@gmail.com"
+                }
+            ],
+            "description": "Value objects for e-invoicing identifiers: Peppol participant identifiers, EN 16931 electronic addresses and codes, German Leitweg-ID and GEBA, Italian codice destinatario, Polish KSeF number, French addressing identifier and routing code.",
+            "keywords": [
+                "EN16931",
+                "chorus-pro",
+                "ddd",
+                "e-invoicing",
+                "fatturaPa",
+                "ksef",
+                "leitweg-id",
+                "peppol",
+                "sdi",
+                "value-object",
+                "vatex",
+                "xrechnung"
+            ],
+            "support": {
+                "issues": "https://github.com/msstc4php/vo-einvoicing/issues",
+                "source": "https://github.com/msstc4php/vo-einvoicing/tree/v0.1.0"
+            },
+            "time": "2026-12-04T13:46:37+00:00"
+        },
+        {
+            "name": "msstc4php/vo-einvoicing-doctrine",
+            "version": "v0.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/msstc4php/vo-einvoicing-doctrine.git",
+                "reference": "cddce9a6c29effb9ce99ccf26bb56437da7a8931"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/msstc4php/vo-einvoicing-doctrine/zipball/cddce9a6c29effb9ce99ccf26bb56437da7a8931",
+                "reference": "cddce9a6c29effb9ce99ccf26bb56437da7a8931",
+                "shasum": ""
+            },
+            "require": {
+                "msstc4php/vo-base-doctrine": "^1.3",
+                "msstc4php/vo-einvoicing": "^0.1",
+                "php": ">=8.4"
+            },
+            "require-dev": {
+                "doctrine/dbal": "^4.4",
+                "doctrine/mongodb-odm": "^2.9",
+                "doctrine/orm": "^3.3",
+                "friendsofphp/php-cs-fixer": "^3.76",
+                "phpstan/extension-installer": "^1.4",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-doctrine": "^2.0",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpunit/phpunit": ">=11.0",
+                "rector/rector": "^2.1",
+                "roave/security-advisories": "dev-latest"
+            },
+            "suggest": {
+                "doctrine/dbal": "To persist the e-invoicing value objects as Doctrine ORM column types.",
+                "doctrine/mongodb-odm": "To persist the e-invoicing value objects with Doctrine MongoDB ODM.",
+                "doctrine/orm": "To map the e-invoicing value objects with Doctrine ORM."
+            },
+            "type": "library",
+            "extra": {
+                "bundle-standard": {
+                    "kind": "library",
+                    "runtime": "php84"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "MSSTC4PHP\\ValueObject\\EInvoicing\\Doctrine\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Maxim Shamaev",
+                    "email": "maxim.shamaev@gmail.com"
+                }
+            ],
+            "description": "Doctrine ORM and MongoDB ODM types for msstc4php/vo-einvoicing.",
+            "keywords": [
+                "Bridge",
+                "dbal",
+                "ddd",
+                "doctrine",
+                "e-invoicing",
+                "mongodb-odm",
+                "orm",
+                "peppol",
+                "value-object"
+            ],
+            "support": {
+                "issues": "https://github.com/msstc4php/vo-einvoicing-doctrine/issues",
+                "source": "https://github.com/msstc4php/vo-einvoicing-doctrine/tree/v0.1.0"
+            },
+            "time": "2026-12-04T13:46:37+00:00"
         },
         {
             "name": "msstc4php/vo-finance",
@@ -3104,6 +3411,156 @@
                 "source": "https://github.com/msstc4php/vo-organisations-doctrine/tree/v0.1.0"
             },
             "time": "2026-11-27T12:41:55+00:00"
+        },
+        {
+            "name": "msstc4php/vo-postal",
+            "version": "v0.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/msstc4php/vo-postal.git",
+                "reference": "31e09bc419847cffabf3032dd6a2c9bddaff9dde"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/msstc4php/vo-postal/zipball/31e09bc419847cffabf3032dd6a2c9bddaff9dde",
+                "reference": "31e09bc419847cffabf3032dd6a2c9bddaff9dde",
+                "shasum": ""
+            },
+            "require": {
+                "ext-mbstring": "*",
+                "msstc4php/vo-base": "^1.4",
+                "php": ">=8.4"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.76",
+                "phpstan/extension-installer": "^1.4",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpunit/phpunit": ">=11.0",
+                "rector/rector": "^2.1",
+                "roave/security-advisories": "dev-latest"
+            },
+            "type": "library",
+            "extra": {
+                "bundle-standard": {
+                    "kind": "library",
+                    "runtime": "php84"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "MSSTC4PHP\\ValueObject\\Postal\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Maxim Shamaev",
+                    "email": "maxim.shamaev@gmail.com"
+                }
+            ],
+            "description": "Value objects for postal codes with their country's official shape, per-country classes with decoded parts, and a composite postal address with masking.",
+            "keywords": [
+                "Masking",
+                "address",
+                "ddd",
+                "eircode",
+                "kyc",
+                "pii",
+                "postal-address",
+                "postal-code",
+                "postcode",
+                "value-object",
+                "zip-code"
+            ],
+            "support": {
+                "issues": "https://github.com/msstc4php/vo-postal/issues",
+                "source": "https://github.com/msstc4php/vo-postal/tree/v0.1.0"
+            },
+            "time": "2026-12-04T15:02:59+00:00"
+        },
+        {
+            "name": "msstc4php/vo-postal-doctrine",
+            "version": "v0.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/msstc4php/vo-postal-doctrine.git",
+                "reference": "3bb750bde30abe82be8e4bec7c4953add7170d51"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/msstc4php/vo-postal-doctrine/zipball/3bb750bde30abe82be8e4bec7c4953add7170d51",
+                "reference": "3bb750bde30abe82be8e4bec7c4953add7170d51",
+                "shasum": ""
+            },
+            "require": {
+                "msstc4php/vo-base-doctrine": "^1.3",
+                "msstc4php/vo-postal": "^0.1",
+                "php": ">=8.4"
+            },
+            "require-dev": {
+                "doctrine/dbal": "^4.4",
+                "doctrine/mongodb-odm": "^2.9",
+                "doctrine/orm": "^3.3",
+                "friendsofphp/php-cs-fixer": "^3.76",
+                "phpstan/extension-installer": "^1.4",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-doctrine": "^2.0",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpunit/phpunit": ">=11.0",
+                "rector/rector": "^2.1",
+                "roave/security-advisories": "dev-latest"
+            },
+            "suggest": {
+                "doctrine/dbal": "To persist the postal value objects as Doctrine ORM column types.",
+                "doctrine/mongodb-odm": "To persist the postal value objects with Doctrine MongoDB ODM.",
+                "doctrine/orm": "To map the postal value objects with Doctrine ORM."
+            },
+            "type": "library",
+            "extra": {
+                "bundle-standard": {
+                    "kind": "library",
+                    "runtime": "php84"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "MSSTC4PHP\\ValueObject\\Postal\\Doctrine\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Maxim Shamaev",
+                    "email": "maxim.shamaev@gmail.com"
+                }
+            ],
+            "description": "Doctrine ORM and MongoDB ODM types for msstc4php/vo-postal.",
+            "keywords": [
+                "Bridge",
+                "dbal",
+                "ddd",
+                "doctrine",
+                "mongodb-odm",
+                "orm",
+                "postal-address",
+                "postal-code",
+                "postcode",
+                "value-object"
+            ],
+            "support": {
+                "issues": "https://github.com/msstc4php/vo-postal-doctrine/issues",
+                "source": "https://github.com/msstc4php/vo-postal-doctrine/tree/v0.1.0"
+            },
+            "time": "2026-12-04T15:04:08+00:00"
         },
         {
             "name": "msstc4symfony/healthcheck-bundle",
@@ -13675,5 +14132,5 @@
         "ext-iconv": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }

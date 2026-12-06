@@ -76,6 +76,24 @@ final class ValueObjectContext implements Context
         $this->create($amount, ['currency' => 'RUB', 'payment' => ['ruAccount' => $account, 'bik' => $bik]]);
     }
 
+    #[When('I create an order for a buyer in :country at :line in :postalCode :locality')]
+    public function iCreateAnOrderForABuyerAt(string $country, string $line, string $postalCode, string $locality): void
+    {
+        $this->create(5000, ['buyer' => ['country' => $country, 'address' => ['lines' => [$line], 'locality' => $locality, 'postalCode' => $postalCode]]]);
+    }
+
+    #[When('I create an order for a buyer with electronic address :electronicAddress and invoice type code :code')]
+    public function iCreateAnOrderWithAnElectronicAddress(string $electronicAddress, string $code): void
+    {
+        $this->create(5000, ['invoiceTypeCode' => $code, 'buyer' => ['electronicAddress' => $electronicAddress]]);
+    }
+
+    #[When('I create an order for :amount paid in USDT on :network to :address')]
+    public function iCreateAnOrderPaidInUsdt(int $amount, string $network, string $address): void
+    {
+        $this->create($amount, ['currency' => 'USD', 'payment' => ['usdt' => ['network' => $network, 'address' => $address]]]);
+    }
+
     #[When('I look up the orders of that VAT number')]
     public function iLookUpTheOrdersOfThatVatNumber(): void
     {
@@ -117,12 +135,15 @@ final class ValueObjectContext implements Context
             'country' => 'DE',
             'vatNumber' => $this->vatNumber,
             'contactName' => ['family' => "O'Brien", 'given' => 'Siân', 'latin' => 'OBRIEN<<SIAN'],
+            'address' => null,
+            'maskedAddress' => null,
+            'electronicAddress' => null,
         ]);
         Assert::same($body['items'] ?? null, [
             ['gtin' => '4006381333931', 'isbn' => null, 'quantity' => 2],
             ['gtin' => null, 'isbn' => '9780306406157', 'quantity' => 1],
         ]);
-        Assert::same($body['payment'] ?? null, ['method' => 'bank_account', 'maskedIban' => self::MASKED_IBAN, 'bic' => 'COBADEFFXXX', 'maskedRuAccount' => null, 'bik' => null, 'maskedCard' => null, 'reference' => null]);
+        Assert::same($body['payment'] ?? null, ['method' => 'bank_account', 'maskedIban' => self::MASKED_IBAN, 'bic' => 'COBADEFFXXX', 'maskedRuAccount' => null, 'bik' => null, 'maskedCard' => null, 'usdt' => null, 'reference' => null]);
     }
 
     /**
@@ -154,6 +175,53 @@ final class ValueObjectContext implements Context
         Assert::same($payment['method'] ?? null, 'ru_bank_account');
         Assert::same($payment['maskedRuAccount'] ?? null, $masked);
         Assert::same($payment['bik'] ?? null, $bik);
+    }
+
+    #[Then('the order shows the postal address with the line :line and the postal code :postalCode')]
+    public function theOrderShowsThePostalAddress(string $line, string $postalCode): void
+    {
+        $buyer = $this->orders->scenario->lastResponse()->body['buyer'] ?? null;
+        Assert::isArray($buyer);
+        $address = $buyer['address'] ?? null;
+        Assert::isArray($address);
+        Assert::same($address['lines'] ?? null, [$line]);
+        Assert::same($address['postalCode'] ?? null, $postalCode);
+    }
+
+    #[Then('looking the order up shows the postal address only as :masked')]
+    public function lookingTheOrderUpShowsThePostalAddressOnlyAs(string $masked): void
+    {
+        $buyer = $this->order()->body['buyer'] ?? null;
+        Assert::isArray($buyer);
+        Assert::null($buyer['address'] ?? null);
+        Assert::same($buyer['maskedAddress'] ?? null, $masked);
+    }
+
+    #[Then('the order shows the electronic address :electronicAddress and invoice type code :code')]
+    public function theOrderShowsTheElectronicAddress(string $electronicAddress, string $code): void
+    {
+        $body = $this->orders->scenario->lastResponse()->body;
+        $buyer = $body['buyer'] ?? null;
+        Assert::isArray($buyer);
+        Assert::same($buyer['electronicAddress'] ?? null, $electronicAddress);
+        Assert::same($body['invoiceTypeCode'] ?? null, $code);
+    }
+
+    #[Then('looking the order up shows the electronic address as :electronicAddress')]
+    public function lookingTheOrderUpShowsTheElectronicAddressAs(string $electronicAddress): void
+    {
+        $buyer = $this->order()->body['buyer'] ?? null;
+        Assert::isArray($buyer);
+        Assert::same($buyer['electronicAddress'] ?? null, $electronicAddress);
+    }
+
+    #[Then('the order shows the USDT payout on :network to :address')]
+    public function theOrderShowsTheUsdtPayout(string $network, string $address): void
+    {
+        $payment = $this->order()->body['payment'] ?? null;
+        Assert::isArray($payment);
+        Assert::same($payment['method'] ?? null, 'usdt');
+        Assert::same($payment['usdt'] ?? null, ['network' => $network, 'address' => $address]);
     }
 
     #[Then('looking the order up does not show :text')]

@@ -39,6 +39,7 @@ final readonly class Action implements ActionInterface
             $input->currency ?? CurrencyCode::EUR,
             $input->buyer?->toBuyer(),
             $input->payment?->instrument(),
+            $input->invoiceTypeCode,
         );
         foreach ($input->items as $item) {
             Assert::integer($item->quantity);

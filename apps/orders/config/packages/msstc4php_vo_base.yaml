@@ -1,4 +1,5 @@
 msstc4php_vo_base:
-    # The buyer's contact name is a composite value object; its payload codec comes from vo-documents.
+    # Composite value objects need a payload codec: the buyer's contact name (vo-documents) and postal address (vo-postal).
     codec_providers:
         - MSSTC4PHP\ValueObject\Documents\Codecs
+        - MSSTC4PHP\ValueObject\Postal\Codecs

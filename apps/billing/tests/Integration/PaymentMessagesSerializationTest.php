@@ -6,6 +6,8 @@ namespace App\Tests\Integration;
 
 use App\Message\PaymentProcessed;
 use App\Message\ProcessPayment;
+use MSSTC4PHP\ValueObject\Crypto\Evm\Address as EvmAddress;
+use MSSTC4PHP\ValueObject\Crypto\Tron\Address as TronAddress;
 use MSSTC4PHP\ValueObject\Finance\Bic;
 use MSSTC4PHP\ValueObject\Finance\Iban;
 use MSSTC4PHP\ValueObject\Financial\Banking\Ru\AccountNumber;
@@ -22,11 +24,18 @@ use Symfony\Component\Messenger\Transport\Serialization\SerializerInterface;
  */
 final class PaymentMessagesSerializationTest extends KernelTestCase
 {
-    private const string PROCESS_PAYMENT = '{"orderId":"0190e0f6-0000-7000-8000-000000000001","amount":1999,"currency":"PLN","iban":"DE89370400440532013000","bic":"COBADEFFXXX","maskedCard":null,"ruAccount":null,"bik":null}';
+    private const string PROCESS_PAYMENT = '{"orderId":"0190e0f6-0000-7000-8000-000000000001","amount":1999,"currency":"PLN","iban":"DE89370400440532013000","bic":"COBADEFFXXX","maskedCard":null,"ruAccount":null,"bik":null,"tronAddress":null,"evmAddress":null}';
 
-    private const string PROCESS_PAYMENT_BY_CARD = '{"orderId":"0190e0f6-0000-7000-8000-000000000002","amount":5000,"currency":"EUR","iban":null,"bic":null,"maskedCard":"411111******1111","ruAccount":null,"bik":null}';
+    private const string PROCESS_PAYMENT_BY_CARD = '{"orderId":"0190e0f6-0000-7000-8000-000000000002","amount":5000,"currency":"EUR","iban":null,"bic":null,"maskedCard":"411111******1111","ruAccount":null,"bik":null,"tronAddress":null,"evmAddress":null}';
 
-    private const string PROCESS_PAYMENT_BY_RU_ACCOUNT = '{"orderId":"0190e0f6-0000-7000-8000-000000000003","amount":5000,"currency":"RUB","iban":null,"bic":null,"maskedCard":null,"ruAccount":"40702810138250123017","bik":"044525225"}';
+    private const string PROCESS_PAYMENT_BY_RU_ACCOUNT = '{"orderId":"0190e0f6-0000-7000-8000-000000000003","amount":5000,"currency":"RUB","iban":null,"bic":null,"maskedCard":null,"ruAccount":"40702810138250123017","bik":"044525225","tronAddress":null,"evmAddress":null}';
+
+    private const string PROCESS_PAYMENT_TO_TRON = '{"orderId":"0190e0f6-0000-7000-8000-000000000004","amount":5000,"currency":"USD","iban":null,"bic":null,"maskedCard":null,"ruAccount":null,"bik":null,"tronAddress":"TA5DvvvmYbS75o3DKtgy2ATAGVHhpFkRLe","evmAddress":null}';
+
+    private const string PROCESS_PAYMENT_TO_EVM = '{"orderId":"0190e0f6-0000-7000-8000-000000000005","amount":5000,"currency":"USD","iban":null,"bic":null,"maskedCard":null,"ruAccount":null,"bik":null,"tronAddress":null,"evmAddress":"0x0123456789abcDEF0123456789abCDef01234567"}';
+
+    /** A body of the orders before the USDT payout: no tronAddress or evmAddress key. */
+    private const string PROCESS_PAYMENT_BEFORE_USDT = '{"orderId":"0190e0f6-0000-7000-8000-000000000003","amount":5000,"currency":"RUB","iban":null,"bic":null,"maskedCard":null,"ruAccount":"40702810138250123017","bik":"044525225"}';
 
     private const string PAYMENT_PROCESSED = '{"orderId":"0190e0f6-0000-7000-8000-000000000001","approved":true,"reference":"RF18539007547034"}';
 
@@ -56,6 +65,33 @@ final class PaymentMessagesSerializationTest extends KernelTestCase
         self::assertEquals(
             new ProcessPayment('0190e0f6-0000-7000-8000-000000000003', 5000, CurrencyCode::RUB, ruAccount: AccountNumber::from('40702810138250123017'), bik: Bik::from('044525225')),
             $message,
+        );
+    }
+
+    /**
+     * Derived addresses, not wallets; the EVM address travels in its EIP-55 form.
+     */
+    public function testAUsdtPayoutTravelsAsTheCanonicalAddressOfItsNetwork(): void
+    {
+        $tron = new ProcessPayment('0190e0f6-0000-7000-8000-000000000004', 5000, CurrencyCode::USD, tronAddress: TronAddress::from('TA5DvvvmYbS75o3DKtgy2ATAGVHhpFkRLe'));
+        $evm = new ProcessPayment('0190e0f6-0000-7000-8000-000000000005', 5000, CurrencyCode::USD, evmAddress: EvmAddress::from('0x0123456789abcdef0123456789abcdef01234567'));
+
+        $encodedTron = $this->transportSerializer()->encode(new Envelope($tron));
+        $encodedEvm = $this->transportSerializer()->encode(new Envelope($evm));
+
+        self::assertSame(self::PROCESS_PAYMENT_TO_TRON, $encodedTron['body']);
+        self::assertSame(self::PROCESS_PAYMENT_TO_EVM, $encodedEvm['body']);
+        self::assertEquals($tron, $this->transportSerializer()->decode($encodedTron)->getMessage());
+        self::assertEquals($evm, $this->transportSerializer()->decode($encodedEvm)->getMessage());
+    }
+
+    public function testAMessageOfTheOrdersBeforeUsdtStillDecodes(): void
+    {
+        $decoded = $this->transportSerializer()->decode(['body' => self::PROCESS_PAYMENT_BEFORE_USDT, 'headers' => ['type' => ProcessPayment::class]]);
+
+        self::assertEquals(
+            new ProcessPayment('0190e0f6-0000-7000-8000-000000000003', 5000, CurrencyCode::RUB, ruAccount: AccountNumber::from('40702810138250123017'), bik: Bik::from('044525225')),
+            $decoded->getMessage(),
         );
     }
 

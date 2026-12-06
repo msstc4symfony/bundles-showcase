@@ -1,5 +1,6 @@
 Feature: Value objects
-  An order takes optional blocks typed with the msstc4php value objects: currency, buyer, items and payment.
+  An order takes optional blocks typed with the msstc4php value objects: currency, invoice type code, buyer (with a
+  postal and an electronic address), items and payment (also a USDT payout address).
   orders validates them through vo-base-bundle, stores them with its Doctrine types, sends them to billing over AMQP
   and indexes their canonical form; the gateway proxies the lookup by VAT number.
 
@@ -61,3 +62,43 @@ Feature: Value objects
     Then the response status is 422
     And the violation is on "payment.ruAccount"
     And the response does not contain "4070281013825012301"
+
+  Scenario: A postal address is shown to the sender and only masked afterwards
+    When I create an order for a buyer in "DE" at "Musterstraße 1" in "12345" "Musterstadt"
+    Then the response status is 201
+    And the order shows the postal address with the line "Musterstraße 1" and the postal code "12345"
+    And looking the order up shows the postal address only as "***, Musterstadt, 12***, DE"
+    And looking the order up does not show "Musterstra"
+    And looking the order up does not show "12345"
+
+  Scenario: A postal code of another country is rejected without being echoed
+    When I create an order for a buyer in "DE" at "Musterstraße 1" in "EC1A 1BB" "Musterstadt"
+    Then the response status is 422
+    And the violation is on "buyer.address.postalCode"
+    And the response does not contain "EC1A"
+    And the response does not contain "Musterstra"
+
+  Scenario: An electronic address and an invoice type code make the round trip
+    When I create an order for a buyer with electronic address "em:buyer@example.com" and invoice type code "381"
+    Then the response status is 201
+    And the order shows the electronic address "EM:buyer@example.com" and invoice type code "381"
+    And looking the order up shows the electronic address as "EM:***"
+    And looking the order up does not show "buyer@example.com"
+
+  Scenario: A USDT payout on Tron is paid
+    When I create an order for 5000 paid in USDT on "tron" to "TA5DvvvmYbS75o3DKtgy2ATAGVHhpFkRLe"
+    Then the response status is 201
+    And the order becomes "paid" within 15 seconds
+    And the order shows the USDT payout on "tron" to "TA5DvvvmYbS75o3DKtgy2ATAGVHhpFkRLe"
+
+  Scenario: A USDT payout on Ethereum is paid and its address comes back in EIP-55 case
+    When I create an order for 5000 paid in USDT on "ethereum" to "0x0123456789abcdef0123456789abcdef01234567"
+    Then the response status is 201
+    And the order becomes "paid" within 15 seconds
+    And the order shows the USDT payout on "ethereum" to "0x0123456789abcDEF0123456789abCDef01234567"
+
+  Scenario: An address of another network is rejected without being echoed
+    When I create an order for 5000 paid in USDT on "tron" to "0x0123456789abcdef0123456789abcdef01234567"
+    Then the response status is 422
+    And the violation is on "payment.usdt.address"
+    And the response does not contain "0123456789abcdef0123456789abcdef01234567"

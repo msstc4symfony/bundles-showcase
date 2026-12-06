@@ -10,7 +10,9 @@ use Msstc4Symfony\LogicBundle\Application\Logging\Builder\OutputBuilderInterface
 final readonly class OutputLogBuilder implements OutputBuilderInterface
 {
     /**
-     * @return array{}|array{order_id: string, status: string, amount: int}
+     * A postal address is personal data: the log carries its masked form only.
+     *
+     * @return array{}|array{order_id: string, status: string, amount: int, buyer_address?: string}
      */
     public function build(OutputInterface $output): array
     {
@@ -18,7 +20,11 @@ final readonly class OutputLogBuilder implements OutputBuilderInterface
             return [];
         }
 
-        return ['order_id' => $output->order->id, 'status' => $output->order->status, 'amount' => $output->order->amount];
+        $order = $output->order;
+        $context = ['order_id' => $order->id, 'status' => $order->status, 'amount' => $order->amount];
+        $maskedAddress = $order->buyer['maskedAddress'] ?? null;
+
+        return $maskedAddress === null ? $context : $context + ['buyer_address' => $maskedAddress];
     }
 
     public function supports(OutputInterface $output): bool

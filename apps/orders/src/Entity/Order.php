@@ -11,6 +11,8 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use MSSTC4PHP\ValueObject\Doctrine\Orm\Embeddable\MoneyAmount;
+use MSSTC4PHP\ValueObject\EInvoicing\Doctrine\Orm\InvoiceTypeCodeType;
+use MSSTC4PHP\ValueObject\EInvoicing\En16931\InvoiceTypeCode;
 use MSSTC4PHP\ValueObject\Financial\Doctrine\Orm\CreditorReferenceType;
 use MSSTC4PHP\ValueObject\Financial\Reference\CreditorReference;
 use MSSTC4PHP\ValueObject\Gs1\Key\Gtin;
@@ -42,6 +44,10 @@ final class Order
     #[ORM\Embedded(class: PaymentInstrument::class, columnPrefix: 'payment_')]
     private readonly PaymentInstrument $payment;
 
+    /** EN 16931 BT-3; orders created before the column read as a commercial invoice (the column default). */
+    #[ORM\Column(type: InvoiceTypeCodeType::NAME, options: ['default' => InvoiceTypeCode::COMMERCIAL_INVOICE])]
+    private readonly InvoiceTypeCode $invoiceTypeCode;
+
     /** Issued by billing for an approved bank-account payment, null until the payment result arrives. */
     #[ORM\Column(type: CreditorReferenceType::NAME, nullable: true)]
     private ?CreditorReference $paymentReference = null;
@@ -61,6 +67,7 @@ final class Order
         private readonly CurrencyCode $currency = CurrencyCode::EUR,
         ?Buyer $buyer = null,
         ?PaymentInstrument $payment = null,
+        ?InvoiceTypeCode $invoiceTypeCode = null,
     ) {
         Assert::positiveInteger($amount);
         // Refuses a currency without ISO 4217 minor units (a historic code), which has no money scale.
@@ -69,6 +76,7 @@ final class Order
         $this->createdAt = new DateTimeImmutable();
         $this->buyer = $buyer ?? new Buyer();
         $this->payment = $payment ?? PaymentInstrument::none();
+        $this->invoiceTypeCode = $invoiceTypeCode ?? InvoiceTypeCode::from(InvoiceTypeCode::COMMERCIAL_INVOICE);
         $this->items = new ArrayCollection();
     }
 
@@ -110,6 +118,11 @@ final class Order
     public function payment(): ?PaymentInstrument
     {
         return $this->payment->isNone() ? null : $this->payment;
+    }
+
+    public function invoiceTypeCode(): InvoiceTypeCode
+    {
+        return $this->invoiceTypeCode;
     }
 
     public function paymentReference(): ?CreditorReference

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\Order\Create;
 
 use App\Entity\Order;
+use MSSTC4PHP\ValueObject\EInvoicing\En16931\InvoiceTypeCode;
 use MSSTC4PHP\ValueObject\I18n\CurrencyCode;
 use Msstc4Symfony\LogicBundle\Application\Action\InputInterface;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -36,6 +37,7 @@ final readonly class Input implements InputInterface
         public array $items = [],
         #[Assert\Valid]
         public ?PaymentInput $payment = null,
+        public ?InvoiceTypeCode $invoiceTypeCode = null,
     ) {
     }
 

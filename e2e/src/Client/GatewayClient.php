@@ -15,9 +15,17 @@ use Webmozart\Assert\Assert;
  *
  * @phpstan-type OrderDetails array{
  *     currency?: non-empty-string,
- *     buyer?: array{email?: string, country?: string, vatNumber?: string, contactName?: array{family: string, given?: string}},
+ *     invoiceTypeCode?: string,
+ *     buyer?: array{
+ *         email?: string,
+ *         country?: string,
+ *         vatNumber?: string,
+ *         contactName?: array{family: string, given?: string},
+ *         address?: array{lines: list<string>, locality: string, postalCode?: string, dependentLocality?: string, administrativeArea?: string},
+ *         electronicAddress?: string,
+ *     },
  *     items?: list<array{gtin?: string, isbn?: string, quantity: int}>,
- *     payment?: array{iban: string, bic?: string}|array{cardNumber: string}|array{ruAccount: string, bik: string},
+ *     payment?: array{iban: string, bic?: string}|array{cardNumber: string}|array{ruAccount: string, bik: string}|array{usdt: array{network: string, address: string}},
  * }
  */
 final readonly class GatewayClient

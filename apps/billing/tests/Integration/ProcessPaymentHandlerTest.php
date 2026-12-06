@@ -9,6 +9,9 @@ use App\Message\PaymentProcessed;
 use App\Message\ProcessPayment;
 use App\MessageHandler\ProcessPaymentHandler;
 use App\Repository\PaymentRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use MSSTC4PHP\ValueObject\Crypto\Evm\Address as EvmAddress;
+use MSSTC4PHP\ValueObject\Crypto\Tron\Address as TronAddress;
 use MSSTC4PHP\ValueObject\Doctrine\Orm\Embeddable\MoneyAmount;
 use MSSTC4PHP\ValueObject\Finance\Bic;
 use MSSTC4PHP\ValueObject\Finance\Iban;
@@ -112,6 +115,32 @@ final class ProcessPaymentHandlerTest extends KernelTestCase
         self::assertInstanceOf(Payment::class, $payment);
         self::assertFalse($payment->isApproved());
         self::assertEquals([new PaymentProcessed($orderId, false)], $this->replies());
+    }
+
+    /**
+     * No key or ownership check exists for a wallet address: the amount limit alone decides. Derived addresses, not
+     * wallets.
+     */
+    public function testStoresAUsdtAddressAndDecidesByTheAmountAlone(): void
+    {
+        $tronOrder = Uuid::v7()->toRfc4122();
+        $evmOrder = Uuid::v7()->toRfc4122();
+
+        $this->handler()(new ProcessPayment($tronOrder, 5000, CurrencyCode::USD, tronAddress: TronAddress::from('TA5DvvvmYbS75o3DKtgy2ATAGVHhpFkRLe')));
+        $this->handler()(new ProcessPayment($evmOrder, 150000, CurrencyCode::USD, evmAddress: EvmAddress::from('0x0123456789abcDEF0123456789abCDef01234567')));
+
+        $entityManager = self::getContainer()->get('doctrine.orm.entity_manager');
+        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
+        $entityManager->clear();
+        $tron = $this->payments()->findOneByOrderId($tronOrder);
+        $evm = $this->payments()->findOneByOrderId($evmOrder);
+        self::assertInstanceOf(Payment::class, $tron);
+        self::assertInstanceOf(Payment::class, $evm);
+        self::assertSame('TA5DvvvmYbS75o3DKtgy2ATAGVHhpFkRLe', $tron->tronAddress()?->value);
+        self::assertNull($tron->evmAddress());
+        self::assertSame('0x0123456789abcDEF0123456789abCDef01234567', $evm->evmAddress()?->value);
+        self::assertNull($tron->reference());
+        self::assertEquals([new PaymentProcessed($tronOrder, true), new PaymentProcessed($evmOrder, false)], $this->replies());
     }
 
     public function testApprovesATreasuryAccountWhoseKeyIsOutsideTheScheme(): void

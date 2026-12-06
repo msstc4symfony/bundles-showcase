@@ -6,6 +6,8 @@ namespace App\Tests\Unit\Entity;
 
 use App\Entity\Payment;
 use InvalidArgumentException;
+use MSSTC4PHP\ValueObject\Crypto\Evm\Address as EvmAddress;
+use MSSTC4PHP\ValueObject\Crypto\Tron\Address as TronAddress;
 use MSSTC4PHP\ValueObject\Doctrine\Orm\Embeddable\MoneyAmount;
 use MSSTC4PHP\ValueObject\Finance\Iban;
 use MSSTC4PHP\ValueObject\Financial\Banking\Ru\AccountNumber;
@@ -89,5 +91,27 @@ final class PaymentTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
 
         new Payment(self::ORDER_ID, new MoneyAmount(100, CurrencyCode::EUR), true, Iban::from('DE89370400440532013000'), bik: Bik::from('044525225'));
+    }
+
+    public function testAUsdtPaymentHasNoReference(): void
+    {
+        $payment = new Payment(self::ORDER_ID, new MoneyAmount(100, CurrencyCode::USD), true, tronAddress: TronAddress::from('TA5DvvvmYbS75o3DKtgy2ATAGVHhpFkRLe'));
+
+        self::assertSame('TA5DvvvmYbS75o3DKtgy2ATAGVHhpFkRLe', $payment->tronAddress()?->value);
+        self::assertNull($payment->reference());
+    }
+
+    public function testRefusesATronAndAnEvmAddressTogether(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new Payment(self::ORDER_ID, new MoneyAmount(100, CurrencyCode::USD), true, tronAddress: TronAddress::from('TA5DvvvmYbS75o3DKtgy2ATAGVHhpFkRLe'), evmAddress: EvmAddress::from('0x0123456789abcDEF0123456789abCDef01234567'));
+    }
+
+    public function testRefusesABankAccountAndAUsdtAddressTogether(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new Payment(self::ORDER_ID, new MoneyAmount(100, CurrencyCode::EUR), true, Iban::from('DE89370400440532013000'), evmAddress: EvmAddress::from('0x0123456789abcDEF0123456789abCDef01234567'));
     }
 }

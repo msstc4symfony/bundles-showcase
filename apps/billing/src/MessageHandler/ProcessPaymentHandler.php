@@ -49,6 +49,8 @@ final readonly class ProcessPaymentHandler
                 $message->maskedCard,
                 $message->ruAccount,
                 $message->bik,
+                $message->tronAddress,
+                $message->evmAddress,
             );
             $this->entityManager->persist($payment);
             $this->entityManager->flush();

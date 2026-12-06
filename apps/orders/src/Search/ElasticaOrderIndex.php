@@ -50,10 +50,10 @@ final readonly class ElasticaOrderIndex implements OrderIndex
     }
 
     /**
-     * Value objects in their canonical form. Personal data (e-mail, contact name), the IBAN and the Russian account stay out of the index;
-     * a card is only ever masked.
+     * Value objects in their canonical form. Personal data (e-mail, contact name, electronic address), the IBAN and the Russian account stay out of the index;
+     * a card and the postal address are only ever masked.
      *
-     * @return array{id: string, status: string, amount: int, currency: string, createdAt: string, buyerCountry: string|null, buyerVatNumber: string|null, items: list<array{gtin: string|null, isbn: string|null, quantity: int}>, paymentMethod: 'bank_account'|'ru_bank_account'|'card'|null, maskedCard: string|null}
+     * @return array{id: string, status: string, amount: int, currency: string, invoiceTypeCode: string, createdAt: string, buyerCountry: string|null, buyerVatNumber: string|null, buyerAddress: string|null, items: list<array{gtin: string|null, isbn: string|null, quantity: int}>, paymentMethod: 'bank_account'|'ru_bank_account'|'card'|'usdt'|null, maskedCard: string|null}
      */
     public static function document(Order $order): array
     {
@@ -65,9 +65,11 @@ final readonly class ElasticaOrderIndex implements OrderIndex
             'status' => $order->status()->value,
             'amount' => $order->amount(),
             'currency' => $order->currency()->value,
+            'invoiceTypeCode' => $order->invoiceTypeCode()->value,
             'createdAt' => $order->createdAt()->format(DateTimeInterface::ATOM),
             'buyerCountry' => $buyer?->country?->value,
             'buyerVatNumber' => $buyer?->vatNumber?->value,
+            'buyerAddress' => $buyer?->address?->masked(),
             'items' => array_map(
                 static fn (OrderItem $item): array => ['gtin' => $item->gtin()?->value, 'isbn' => $item->isbn()?->value, 'quantity' => $item->quantity()],
                 $order->items(),

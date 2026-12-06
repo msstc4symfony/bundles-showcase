@@ -141,7 +141,7 @@ The answer shows every value in its canonical form (`"vatNumber": "DE123456789"`
 contact name with its ICAO Latin form `OBRIEN<<SIAN`), except the IBAN, the Russian account and the card, which it shows masked
 (`"maskedIban": "******************3000"`, `"maskedCard": "411111******1111"`). `payment` is either a bank account
 (`iban`, optional `bic`), Russian bank details `{"ruAccount": "40702810138250123017", "bik": "044525225"}` or
-`{"cardNumber": "4111 1111 1111 1111"}`: exactly one of the three shapes. A Russian account shows as `maskedRuAccount`
+`{"cardNumber": "4111 1111 1111 1111"}` or a USDT payout (below): exactly one of the four shapes. A Russian account shows as `maskedRuAccount`
 (`"40**************3017"`) next to its `bik`, a public bank code; the clear account is never in an answer.
 An item has exactly one of `gtin` and `isbn`.
 A VAT number is public, so the lookup by it answers with a reduced view of each order (`id`, `status`, `amount`,
@@ -150,10 +150,51 @@ which has no authentication in this stand either, so it leaves the buyer's e-mai
 `POST` answer, to the client that sent them, carries them. `GET /orders/{id}` still shows the masked IBAN, the masked
 Russian account (`maskedRuAccount`) and the public `bik`.
 
+The order also takes an EN 16931 invoice type code, the buyer's postal and electronic address, and another payment
+shape, a USDT payout address (all values below are derived placeholders, not real addresses or wallets):
+
+```bash
+curl -s -XPOST localhost:8080/orders -H 'Content-Type: application/json' -d '{
+  "amount": 5000,
+  "currency": "USD",
+  "invoiceTypeCode": "381",
+  "buyer": {"country": "DE",
+            "address": {"lines": ["Musterstraße 1"], "locality": "Musterstadt", "postalCode": "12345"},
+            "electronicAddress": "EM:buyer@example.com"},
+  "payment": {"usdt": {"network": "ethereum", "address": "0x0123456789abcdef0123456789abcdef01234567"}}
+}'
+```
+
+- **Postal address** (vo-postal). `buyer.address` is `{lines: [1 to 4], locality, postalCode?, dependentLocality?,
+  administrativeArea?}`; its country is `buyer.country`, which an address requires (422 on `buyer.address`). orders
+  builds it with `PostalAddress::of()`, so every rule is the library's: a postal code of the wrong shape for the country
+  is a 422 on `buyer.address.postalCode` (`EC1A 1BB` for `DE`), any other refusal (no line, more than four non-blank
+  lines, a field over 100 characters, a control character) a 422 on `buyer.address`; neither quotes the input. An address
+  is personal data: only the `POST` answer shows it (`buyer.address`, the postal code in its national form);
+  `GET /orders/{id}` shows `"address": null` and only `"maskedAddress": "***, Musterstadt, 12***, DE"`, the lookup by VAT
+  number nothing at all. The create Action's log record (`buyer_address`) and the Elasticsearch document
+  (`buyerAddress`, not indexed) carry only the masked form. The column is `buyer_address` (`postal_address`, the
+  codec's JSON in a TEXT column).
+- **E-invoicing** (vo-einvoicing). `buyer.electronicAddress` is an EN 16931 BT-49 electronic address `<scheme>:<id>`
+  (`0088:4000001000005` for a GLN, `EM:<e-mail>`), any EAS scheme of the right shape; `invoiceTypeCode` is BT-3 (`380`
+  commercial invoice when absent, `381` credit note …). Both come back in every order answer; `GET /orders/{id}` hides
+  the identifier of an e-mail scheme (`"EM:***"`), as it hides the e-mail. Columns `buyer_electronic_address`
+  (`einv_electronic_address`) and `invoice_type_code` (`einv_invoice_type_code`, default `380` for older orders).
+- **USDT payout** (vo-crypto). `{"usdt": {"network": "tron"|"ethereum", "address": …}}`, alone in `payment`.
+  orders parses the address with `AddressParser::parse($address, $network)` for the network the buyer named and never
+  guesses one: an EVM address on `tron`, a Tron address on `ethereum` or a wrong EIP-55 case is a 422 on
+  `payment.usdt.address` that does not quote it. Tron stores its base58 form (the `41…` hex form is accepted), Ethereum
+  the EIP-55 form, so a lower-case address comes back mixed case. orders stores it (`payment_tron_address`,
+  `payment_evm_address`), sends it in `ProcessPayment` (`tronAddress`, `evmAddress`), billing stores it (`tron_address`,
+  `evm_address`) and decides by the amount limit alone, as for a card. A wallet address is public: every answer shows it
+  in full (`payment.usdt`). **Safety note:** a well-formed address with a valid checksum proves neither that it belongs
+  to the buyer nor that the token is on that network (USDT exists on Tron, Ethereum and others, and an EVM address is
+  valid on every EVM chain); a real payout confirms both out of band.
+
 | Package | Value objects | Where |
 |---|---|---|
 | [vo-base](https://github.com/msstc4php/vo-base) | `CurrencyCode`, `CountryCode`, `EmailAddress`, `Iban`, `Bic` | orders: input, entity, messages; billing: messages, `Payment` |
-| [vo-base-bundle](https://github.com/msstc4php/vo-base-bundle) 2.x | serializer normalizer, route argument resolver, Doctrine type registration, `codec_providers` | orders, billing (`config/bundles.php`; orders' `msstc4php_vo_base.yaml` adds the vo-documents codecs) |
+| [vo-base-bundle](https://github.com/msstc4php/vo-base-bundle) 2.4 | serializer normalizer, route argument resolver, Doctrine type registration (including the `einv_*`, `crypto_*` and `postal_*` types), `codec_providers` | orders, billing (`config/bundles.php`; orders' `msstc4php_vo_base.yaml` adds the vo-documents and vo-postal codecs) |
 | [vo-base-doctrine](https://github.com/msstc4php/vo-base-doctrine) | types `vo_email_address`, `vo_iban`, `vo_bic`; the `MoneyAmount` embeddable (minor units + currency) | orders: buyer e-mail, bank account, `Order::total()`; billing: `Payment` amount as `amount_minor_units` + `amount_currency` |
 | [vo-organisations](https://github.com/msstc4php/vo-organisations) (+ `-doctrine`) | `EU\VatNumber`, type `org_eu_vat_number` | orders: buyer VAT number, indexed column, `GET /orders/by-vat/{vatNumber}` |
 | [vo-documents](https://github.com/msstc4php/vo-documents) (+ `-doctrine`) | `Name\GB\PersonName` (composite, payload `{family, given, latinOverride}`), type `vod_gb_person_name` | orders: buyer contact name, read through `MSSTC4PHP\ValueObject\Documents\Codecs` |
@@ -161,6 +202,9 @@ Russian account (`maskedRuAccount`) and the public `bik`.
 | [vo-identifiers](https://github.com/msstc4php/vo-identifiers) (+ `-doctrine`) | `Publication\Isbn`, type `id_isbn` | orders: `order_items.isbn` |
 | [vo-finance](https://github.com/msstc4php/vo-finance) (+ `-doctrine`) | `Card\PaymentCardNumber` (input only, `masked()`), `Reference\CreditorReference`, type `fin_creditor_reference` | orders: card input; billing issues an ISO 11649 reference for an approved bank-account payment, both apps store it |
 | [vo-finance](https://github.com/msstc4php/vo-finance) 1.3 (+ `-doctrine` 1.1) | `Banking\Ru\AccountNumber` (`masked()`, `hasValidKeyFor(Bik)`), `Banking\Ru\Bik`, types `fin_ru_account_number`, `fin_ru_bik` | orders: Russian bank details input, columns `payment_ru_account` / `payment_bik`, masked in answers; billing: control-key check, columns `ru_account` / `bik` |
+| [vo-postal](https://github.com/msstc4php/vo-postal) 0.1 (+ `-doctrine`) | `PostalAddress` (composite, `masked()`), type `postal_address` | orders: buyer postal address, read through `MSSTC4PHP\ValueObject\Postal\Codecs`; masked in `GET`, logs and the index |
+| [vo-einvoicing](https://github.com/msstc4php/vo-einvoicing) 0.1 (+ `-doctrine`) | `En16931\ElectronicAddress`, `En16931\InvoiceTypeCode`, types `einv_electronic_address`, `einv_invoice_type_code` | orders: buyer electronic address, the order's invoice type code |
+| [vo-crypto](https://github.com/msstc4php/vo-crypto) 0.1 (+ `-doctrine`) | `AddressParser`, `Tron\Address`, `Evm\Address` (EIP-55), types `crypto_tron_address`, `crypto_evm_address` | orders: USDT payout input and columns, `ProcessPayment`; billing: `Payment` columns |
 
 The four mechanisms of vo-base-bundle in use:
 
@@ -171,10 +215,12 @@ The four mechanisms of vo-base-bundle in use:
   (`InputFreeProblemNormalizer`).
 - **Doctrine types.** The bundle registers the types of every installed `-doctrine` package; the entities map their
   columns with them, items are their own entity (`order_items`). Migrations `Version20261201060000` in orders and
-  billing.
-- **Messenger.** `ProcessPayment` carries `CurrencyCode`, `Iban`, `Bic`, the masked card and the Russian `AccountNumber` with its `Bik`, `PaymentProcessed` the
+  billing; the postal and electronic address, invoice type code and USDT columns `Version20261206060000`.
+- **Messenger.** `ProcessPayment` carries `CurrencyCode`, `Iban`, `Bic`, the masked card, the Russian `AccountNumber` with its `Bik` and the USDT `Tron\Address` or `Evm\Address`, `PaymentProcessed` the
   `CreditorReference`; the `symfony_serializer` transport writes their canonical strings and the bundle's normalizer
-  rebuilds them on the other side. A message without the new fields still decodes (EUR, no instrument).
+  rebuilds them on the other side. A message without the new fields still decodes (EUR, no instrument), and so does
+  one of an orders before the USDT payout. The composite `PostalAddress` goes through its codec in the app's
+  serializer (`PostalAddressSerializerTest`); no message carries it.
 - **Route arguments.** `GET /orders/by-vat/{vatNumber}` in orders takes an `EU\VatNumber` argument; the bundle's
   resolver builds it from the path, an invalid one is a 404 that does not quote it. The gateway forwards the segment
   as given when it has the shape of a VAT number (two letters, then letters, digits, spaces, `.` or `-`), so a dot
@@ -194,19 +240,19 @@ document and every answer hold `masked()` (`411111******1111`). The gateway's id
 as an HMAC-SHA256 fingerprint keyed with `IDEMPOTENCY_FINGERPRINT_KEY` (a plain hash of a body with a card number,
 next to the masked card of the stored answer, could be brute-forced). The committed default key is public and only
 for this stand: any real deployment sets its own secret of at least 32 characters. The answer it keeps for 24 h holds the buyer's
-e-mail and name but neither IBAN, Russian account nor card in clear. The VAT number of `GET /orders/by-vat/…` is part of the URL, so it
+e-mail, name, postal address and electronic address, as the `POST` answer does, but neither IBAN, Russian account nor card in clear. The VAT number of `GET /orders/by-vat/…` is part of the URL, so it
 reaches the request logs (`extra.url`) and the spans; it is a public business identifier, which the showcase accepts.
 The Elasticsearch document adds the canonical
-`currency`, `buyerCountry`, `buyerVatNumber`, `items` (nested) and `paymentMethod`; the buyer's e-mail, name, IBAN and Russian
-account stay out of the index. An `orders` index created before this mapping maps the new fields dynamically (`items` as an
+`currency`, `invoiceTypeCode`, `buyerCountry`, `buyerVatNumber`, the masked `buyerAddress`, `items` (nested) and
+`paymentMethod`; the buyer's e-mail, name, electronic address, IBAN and Russian account stay out of the index. An `orders` index created before this mapping maps the new fields dynamically (`items` as an
 object, not nested) until `make down`. vo-base and vo-finance need `ext-bcmath`, which the image now installs.
-`make demo-traffic` sends the blocks with every third order (a bank account, a card and Russian bank details in turn, every other Russian account with a wrong key) and an invalid VAT
+`make demo-traffic` sends the blocks with every third order (with a postal and an electronic address; a bank account, a card, Russian bank details and a USDT payout in turn, every other Russian account with a wrong key, the USDT payouts on Tron and Ethereum in turn) and an invalid VAT
 number with every eleventh, and replays a key only with its first body; e2e `value_objects.feature` covers the round
 trip.
 
 Rolling out on a running stack: deploy billing before orders. An older billing ignores the new `ProcessPayment` fields
 and would record a PLN or JPY amount as EUR; the new billing reads messages of an older orders as EUR without an
-instrument.
+instrument. An older billing would also drop the USDT address and record the payment without an instrument.
 
 ## SLOs
 

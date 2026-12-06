@@ -16,9 +16,12 @@ use Elastica\Document;
 use Elastica\Index;
 use Elastica\Response;
 use LogicException;
+use MSSTC4PHP\ValueObject\Crypto\Tron\Address as TronAddress;
 use MSSTC4PHP\ValueObject\Documents\Name\GB\FamilyName;
 use MSSTC4PHP\ValueObject\Documents\Name\GB\GivenName;
 use MSSTC4PHP\ValueObject\Documents\Name\GB\PersonName;
+use MSSTC4PHP\ValueObject\EInvoicing\En16931\ElectronicAddress;
+use MSSTC4PHP\ValueObject\EInvoicing\En16931\InvoiceTypeCode;
 use MSSTC4PHP\ValueObject\Financial\Banking\Ru\AccountNumber;
 use MSSTC4PHP\ValueObject\Financial\Banking\Ru\Bik;
 use MSSTC4PHP\ValueObject\Financial\Card\PaymentCardNumber;
@@ -28,6 +31,7 @@ use MSSTC4PHP\ValueObject\I18n\CurrencyCode;
 use MSSTC4PHP\ValueObject\Identifiers\Publication\Isbn;
 use MSSTC4PHP\ValueObject\Identity\EmailAddress;
 use MSSTC4PHP\ValueObject\Organisations\EU\VatNumber;
+use MSSTC4PHP\ValueObject\Postal\PostalAddress;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Client\ClientExceptionInterface;
@@ -51,9 +55,11 @@ final class ElasticaOrderIndexTest extends TestCase
                     'status' => 'pending',
                     'amount' => 5000,
                     'currency' => 'EUR',
+                    'invoiceTypeCode' => '380',
                     'createdAt' => $order->createdAt()->format(DateTimeInterface::ATOM),
                     'buyerCountry' => null,
                     'buyerVatNumber' => null,
+                    'buyerAddress' => null,
                     'items' => [],
                     'paymentMethod' => null,
                     'maskedCard' => null,
@@ -103,6 +109,30 @@ final class ElasticaOrderIndexTest extends TestCase
 
         self::assertSame('ru_bank_account', $document['paymentMethod']);
         self::assertStringNotContainsString('40702810138250123017', json_encode($document, JSON_THROW_ON_ERROR));
+    }
+
+    public function testThePostalAddressIsIndexedMaskedAndTheElectronicAddressNotAtAll(): void
+    {
+        $order = new Order(
+            5000,
+            buyer: new Buyer(
+                country: CountryCode::DE,
+                address: PostalAddress::of(CountryCode::DE, 'Musterstadt', ['Musterstraße 1'], '12345'),
+                electronicAddress: ElectronicAddress::from('EM:buyer@example.com'),
+            ),
+            payment: PaymentInstrument::usdt(TronAddress::from('TA5DvvvmYbS75o3DKtgy2ATAGVHhpFkRLe')),
+            invoiceTypeCode: InvoiceTypeCode::from('381'),
+        );
+
+        $document = ElasticaOrderIndex::document($order);
+
+        self::assertSame('***, Musterstadt, 12***, DE', $document['buyerAddress']);
+        self::assertSame('381', $document['invoiceTypeCode']);
+        self::assertSame('usdt', $document['paymentMethod']);
+        $encoded = json_encode($document, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+        self::assertStringNotContainsString('Musterstraße', $encoded);
+        self::assertStringNotContainsString('12345', $encoded);
+        self::assertStringNotContainsString('buyer@example.com', $encoded);
     }
 
     public function testASuccessfulIndexingSucceedsTheOperation(): void

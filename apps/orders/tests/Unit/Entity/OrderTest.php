@@ -8,9 +8,14 @@ use App\Entity\Buyer;
 use App\Entity\Order;
 use App\Entity\OrderStatus;
 use App\Entity\PaymentInstrument;
+use App\Entity\UsdtNetwork;
 use InvalidArgumentException;
+use MSSTC4PHP\ValueObject\Crypto\Evm\Address as EvmAddress;
+use MSSTC4PHP\ValueObject\Crypto\Tron\Address as TronAddress;
 use MSSTC4PHP\ValueObject\Doctrine\Orm\Embeddable\MoneyAmount;
 use MSSTC4PHP\ValueObject\Doctrine\Shared\Money\MoneyMappingException;
+use MSSTC4PHP\ValueObject\EInvoicing\En16931\ElectronicAddress;
+use MSSTC4PHP\ValueObject\EInvoicing\En16931\InvoiceTypeCode;
 use MSSTC4PHP\ValueObject\Finance\Bic;
 use MSSTC4PHP\ValueObject\Finance\Iban;
 use MSSTC4PHP\ValueObject\Financial\Banking\Ru\AccountNumber;
@@ -21,6 +26,7 @@ use MSSTC4PHP\ValueObject\Gs1\Key\Gtin;
 use MSSTC4PHP\ValueObject\I18n\CountryCode;
 use MSSTC4PHP\ValueObject\I18n\CurrencyCode;
 use MSSTC4PHP\ValueObject\Identifiers\Publication\Isbn;
+use MSSTC4PHP\ValueObject\Postal\PostalAddress;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
@@ -149,5 +155,47 @@ final class OrderTest extends TestCase
 
         self::assertSame(OrderStatus::Paid, $order->status());
         self::assertSame('RF18539007547034', $order->paymentReference()?->value);
+    }
+
+    public function testAnOrderWithoutAnInvoiceTypeCodeIsACommercialInvoice(): void
+    {
+        self::assertSame(InvoiceTypeCode::COMMERCIAL_INVOICE, new Order(100)->invoiceTypeCode()->value);
+        self::assertTrue(new Order(100, invoiceTypeCode: InvoiceTypeCode::from('381'))->invoiceTypeCode()->isCreditNote());
+    }
+
+    public function testAPostalAddressMustBeInTheBuyersCountry(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new Buyer(country: CountryCode::FR, address: PostalAddress::of(CountryCode::DE, 'Musterstadt', ['Musterstraße 1'], '12345'));
+    }
+
+    public function testABuyerWithOnlyAnElectronicAddressIsNotEmpty(): void
+    {
+        self::assertFalse(new Buyer(electronicAddress: ElectronicAddress::from('0088:4000001000005'))->isEmpty());
+    }
+
+    #[TestWith(['EM:buyer@example.com', 'EM:***'])]
+    #[TestWith(['em:buyer@example.com', 'EM:***'])]
+    #[TestWith(['0088:4000001000005', '0088:4000001000005'])]
+    public function testOnlyAnEmailElectronicAddressIsMasked(string $address, string $masked): void
+    {
+        self::assertSame($masked, new Buyer(electronicAddress: ElectronicAddress::from($address))->maskedElectronicAddress());
+        self::assertNull(new Buyer()->maskedElectronicAddress());
+    }
+
+    public function testAUsdtInstrumentKeepsTheAddressOfItsNetwork(): void
+    {
+        $tron = PaymentInstrument::usdt(TronAddress::from('TA5DvvvmYbS75o3DKtgy2ATAGVHhpFkRLe'));
+        $evm = PaymentInstrument::usdt(EvmAddress::from('0x0123456789abcdef0123456789abcdef01234567'));
+
+        self::assertSame('usdt', $tron->method());
+        self::assertSame(UsdtNetwork::Tron, $tron->usdtNetwork());
+        self::assertNull($tron->evmAddress);
+        self::assertSame(UsdtNetwork::Ethereum, $evm->usdtNetwork());
+        self::assertSame('0x0123456789abcDEF0123456789abCDef01234567', $evm->usdtAddress()?->value);
+        self::assertNull($evm->tronAddress);
+        self::assertFalse($evm->isNone());
+        self::assertNull(PaymentInstrument::none()->usdtNetwork());
     }
 }
