@@ -108,7 +108,7 @@ final readonly class IdempotencyStore
                 throw new IdempotencyInProgress('The outcome of an earlier request with this key is unknown.');
             }
 
-            return $this->decrypt($entry->value(), $answerKey, $fingerprint);
+            return $this->decrypt($id, $entry->value(), $answerKey, $fingerprint);
         }
 
         // Cache adapters swallow storage errors (a failed read looks like a miss), so writing the marker is
@@ -164,12 +164,13 @@ final readonly class IdempotencyStore
     }
 
     /**
-     * A completed entry that does not decrypt (tampered, truncated, another secret) is an error, not a miss: the first
-     * request already reached orders, and running it again would create a second order.
+     * A completed entry that does not decrypt (tampered or corrupted) is an error, not a miss: the first request already
+     * reached orders, and running it again would create a second order. The entry keeps answering so until it expires.
+     * A rotated secret never gets here: it changes the entry id, so old entries are simply not found.
      *
      * @throws IdempotencyUnavailable when the stored answer cannot be decrypted
      */
-    private function decrypt(string $stored, string $answerKey, string $fingerprint): string
+    private function decrypt(string $id, string $stored, string $answerKey, string $fingerprint): string
     {
         $raw = base64_decode($stored, true);
         $value = \is_string($raw) && \strlen($raw) >= self::NONCE_LENGTH + self::TAG_LENGTH
@@ -185,7 +186,7 @@ final readonly class IdempotencyStore
             : false;
 
         if ($value === false) {
-            $this->logger->error('A stored idempotent answer could not be decrypted');
+            $this->logger->error('A stored idempotent answer could not be decrypted', ['key_id' => $id]);
 
             throw new IdempotencyUnavailable('The stored answer of this idempotency key cannot be read.');
         }

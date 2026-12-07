@@ -246,8 +246,10 @@ full `POST` answer (the buyer's postal address, e-mail, name and electronic addr
 card), stored AES-256-GCM encrypted: the key is HMAC-SHA256 of `IDEMPOTENCY_FINGERPRINT_KEY` over `answer|` and the
 client's `Idempotency-Key`, the random 12-byte nonce and the tag are stored with the ciphertext, and the key itself is
 never stored, so Redis holds no answer in clear. A replay decrypts and returns the identical answer. An entry that does
-not decrypt (tampered, or written under another secret) answers 503 `idempotency_unavailable` and is logged; it is never
-treated as a miss, because the first request already created the order. Entries of the earlier clear format
+not decrypt (tampered or corrupted) answers 503 `idempotency_unavailable` for that key until its 24 h TTL ends, and each
+attempt is logged with the HMAC-derived `key_id`; it is never treated as a miss, because the first request already
+created the order. Rotating `IDEMPOTENCY_FINGERPRINT_KEY` changes every entry id, so the old entries are simply not
+found: a retry with an old key after a rotation creates a new order. Entries of the earlier clear format
 (`idempotency_v3_`) are never read again (`idempotency_v4_`). The VAT number of `GET /orders/by-vat/…` is part of the URL, so it
 reaches the request logs (`extra.url`) and the spans; it is a public business identifier, which the showcase accepts.
 The Elasticsearch document adds the canonical

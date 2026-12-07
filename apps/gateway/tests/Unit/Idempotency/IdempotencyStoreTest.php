@@ -246,7 +246,11 @@ final class IdempotencyStoreTest extends TestCase
         }
 
         $this->assertUnavailableWithoutCreating($store, 'key-a');
-        self::assertTrue($logger->has('error', 'A stored idempotent answer could not be decrypted'));
+        $errors = array_values(array_filter($logger->records, static fn (array $record): bool => $record['level'] === 'error'));
+        self::assertCount(1, $errors);
+        self::assertSame('A stored idempotent answer could not be decrypted', $errors[0]['message']);
+        // The HMAC-derived entry id only: never the idempotency key, the answer key or the answer.
+        self::assertSame(['key_id' => 'idempotency_v4_' . hash_hmac('sha256', 'key-a', self::FINGERPRINT_KEY)], $errors[0]['context']);
     }
 
     public function testAClearAnswerOfTheV3FormatIsNeverRead(): void

@@ -10,7 +10,7 @@ use Stringable;
 
 final class RecordingLogger extends AbstractLogger
 {
-    /** @var list<array{level: string, message: string}> */
+    /** @var list<array{level: string, message: string, context: array<array-key, mixed>}> */
     public array $records = [];
 
     /**
@@ -19,7 +19,7 @@ final class RecordingLogger extends AbstractLogger
     #[Override]
     public function log(mixed $level, string|Stringable $message, array $context = []): void
     {
-        $this->records[] = ['level' => is_string($level) ? $level : 'unknown', 'message' => (string) $message];
+        $this->records[] = ['level' => is_string($level) ? $level : 'unknown', 'message' => (string) $message, 'context' => $context];
     }
 
     public function has(string $level, string $message): bool
