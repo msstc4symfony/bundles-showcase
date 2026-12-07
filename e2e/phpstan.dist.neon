@@ -2,6 +2,7 @@ parameters:
     level: 9
     paths:
         - src
+        - tests
         - behat.php
         - bin/demo-traffic
         - ../docker/alert-recorder

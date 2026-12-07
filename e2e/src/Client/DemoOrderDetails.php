@@ -8,7 +8,8 @@ namespace App\E2e\Client;
  * The value-object blocks of make demo-traffic: every third order carries them, with a postal and an electronic address
  * and a bank account, a card, Russian bank details and a USDT payout in turn (every other Russian account has a wrong
  * control key, which billing declines; the USDT payouts alternate between Tron and Ethereum);
- * every eleventh has a VAT number orders refuses (422). The addresses are derived placeholders, not real ones.
+ * every eleventh has a VAT number orders refuses (422). Every other one of them is a credit note (381). The addresses
+ * are derived placeholders, not real ones; the German postcode stays five digits for any order number.
  *
  * @phpstan-import-type OrderDetails from GatewayClient
  */
@@ -45,13 +46,13 @@ final class DemoOrderDetails
 
         return [
             'currency' => self::CURRENCIES[$kind],
-            'invoiceTypeCode' => $kind === 1 ? '381' : '380',
+            'invoiceTypeCode' => intdiv($i, 3) % 2 === 0 ? '380' : '381',
             'buyer' => [
                 'email' => sprintf('buyer%d@example.com', $i),
                 'country' => 'DE',
                 'vatNumber' => sprintf('DE%09d', 100_000_000 + $i),
                 'contactName' => ['family' => 'Smith', 'given' => 'John'],
-                'address' => ['lines' => [sprintf('Musterstraße %d', $i)], 'locality' => 'Musterstadt', 'postalCode' => sprintf('%05d', 10_000 + $i)],
+                'address' => ['lines' => [sprintf('Musterstraße %d', $i)], 'locality' => 'Musterstadt', 'postalCode' => (string) (10_000 + $i % 90_000)],
                 'electronicAddress' => $kind === 0 ? '0088:4000001000005' : sprintf('EM:buyer%d@example.com', $i),
             ],
             'items' => [['gtin' => '4006381333931', 'quantity' => random_int(1, 5)], ['isbn' => '978-0-306-40615-7', 'quantity' => 1]],

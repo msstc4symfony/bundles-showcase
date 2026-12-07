@@ -47,7 +47,7 @@
 - `GET /orders/by-vat/{vatNumber}` отдаёт `OrderSummaryView` (`id, status, amount, currency, createdAt`): VAT публичен,
   иначе это IDOR на e-mail/имя/IBAN. Позиции не читаются, N+1 по items нет.
 - gateway: ключ и тело запроса в Redis — только `hash_hmac('sha256', …, IDEMPOTENCY_FINGERPRINT_KEY)` (≥ 32 символов,
-  `.env`/`.env.test`/compose); префикс `idempotency_v3_`, старые v2-записи с голым sha256 не читаются.
+  `.env`/`.env.test`/compose); префикс `idempotency_v4_` (v4: зашифрованный ответ), старые v2/v3-записи не читаются.
 - Маршрут gateway by-vat с requirement `[A-Za-z]{2}[A-Za-z0-9 .\-]{2,30}`: без него `..` превращался в `GET /orders/`.
 - 422: декоратор вычищает только `hint` и `{{ value }}`, остальные `parameters` остаются.
 - Порог отказа billing (`BILLING_DECLINE_ABOVE`) — в minor units валюты заказа.
@@ -80,12 +80,16 @@
 - Маскирование: POST — полный адрес (`buyer.address`, `postalCode` = `code()`, национальная форма) + `maskedAddress`;
   `GET /orders/{id}` (`OrderView::withoutContact`) — `address: null`, `maskedAddress`; by-vat — ничего (сознательно
   строже брифа); лог Action — `buyer_address` (masked) в `OutputLogBuilder`; ES — `buyerAddress` (masked, `index: false`).
-- **Redis gateway**: запрос — только HMAC, но сохранённый на 24 ч ответ POST содержит полный адрес и EM-адрес (как
-  e-mail и имя раньше). Маскировать нельзя, не изменив ответ повторного запроса.
-- `ElectronicAddress` не `Maskable`: `Buyer::maskedElectronicAddress()` маскирует по умолчанию (`<scheme>:***`); целиком —
-  только allowlist организационных схем (`ORGANISATION_SCHEMES`: 0007, 0009, 0060, 0088, 0106, 0192, 0204, 0208, VAT 99xx)
-  и только без `@` в идентификаторе (решение после security review: denylist по `EM` обходился почтой под другой
-  схемой). Значения схем — из Peppol EAS list (vo-einvoicing таблицу не поставляет). В ES не попадает.
+- **Redis gateway**: запрос — только HMAC; ответ POST (адрес, e-mail, имя) хранится зашифрованным AES-256-GCM
+  (`IdempotencyStore::encrypt/decrypt`): ключ = HMAC-SHA256(`IDEMPOTENCY_FINGERPRINT_KEY`, `'answer|' . <Idempotency-Key>`),
+  не хранится; base64(nonce 12 . tag 16 . ciphertext), AAD = fingerprint запроса. Нерасшифровываемая запись — 503
+  `idempotency_unavailable` + error-лог, **не** промах (иначе повторный заказ). Префикс `idempotency_v4_`, v3 (ответ
+  открытым текстом) не читается. ext-openssl: в официальном образе php вкомпилирован (Dockerfile проверяет), в CI
+  добавлен в `extensions`.
+- `ElectronicAddress` не `Maskable`, а идентификатор — свободный текст под любой схемой (имя, телефон, почта проходят
+  `0088:`/`9930:`). Поэтому `Buyer::maskedElectronicAddress()` всегда `<scheme>:***` (GET /orders/{id}); целиком — только
+  в ответе POST. Allowlist схем пробовали и отказались (review M1/M2: обход свободным текстом, схемы ИП с персональными
+  номерами). В ES не попадает.
 - `invoiceTypeCode`: колонка NOT NULL DEFAULT '380' (маппинг `options: ['default' => '380']`), отсутствие в запросе → 380.
 - USDT: `UsdtNetwork` (enum `tron|ethereum` → `Network::Tron|Evm`), сеть называет клиент, `AddressParser::tryParse()` в
   Callback `UsdtInput` (422 `payment.usdt.address`, без эха), неизвестная сеть — ошибка денормализации enum
@@ -103,3 +107,10 @@
 Интеграционные тесты orders/billing, которым нужна БД, локально можно прогнать на SQLite:
 `DATABASE_URL=sqlite:///$TMPDIR/x.sqlite php bin/console doctrine:schema:create --env=test` и тот же `DATABASE_URL`
 для `vendor/bin/phpunit` (миграции — Postgres-SQL, поэтому `schema:create`, а не `migrate`). Это не замена CI на Postgres.
+- `BuyerInput`/`UsdtInput` разбирают адрес один раз в конструкторе (приватное readonly-поле с результатом или отказом
+  библиотеки); Callback и Action читают его. Ленивое заполнение readonly PHPStan запрещает
+  (`property.readOnlyAssignNotInConstructor`).
+- e2e получил PHPUnit (`e2e/tests`, `make check` и CI-джоб e2e): `DemoOrderDetailsTest` держит ротацию demo-traffic и
+  пятизначный немецкий индекс.
+- Локи пересобраны Composer 2.11.3 (phar с GitHub release, sha256 сверен с digest ассета): `published-time` и
+  `plugin-api-version` 2.11.0 пишет сам composer, ручное восстановление больше не нужно.

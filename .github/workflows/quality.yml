@@ -46,7 +46,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: redis, amqp, intl, pdo_pgsql, bcmath
+          extensions: redis, amqp, intl, pdo_pgsql, bcmath, openssl
           coverage: none
           tools: composer:v2
       - run: composer validate --strict --no-check-publish
@@ -98,6 +98,7 @@ jobs:
       - run: composer audit --locked
       - run: composer install --prefer-dist --no-progress --no-interaction
       - run: vendor/bin/phpstan analyse --no-progress
+      - run: vendor/bin/phpunit
 
   style:
     name: PHP-CS-Fixer + Rector

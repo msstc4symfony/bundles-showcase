@@ -60,8 +60,8 @@ final readonly class OrderView
 
     /**
      * The view for an unauthenticated read by id: the id is reachable from the public lookup by VAT number, so the
-     * buyer's e-mail, name and postal address stay out (the address only masked), and so does an e-mail electronic
-     * address.
+     * buyer's e-mail, name and postal address stay out (the address only masked), and the electronic address shows its
+     * scheme only.
      */
     public static function withoutContact(Order $order): self
     {

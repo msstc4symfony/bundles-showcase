@@ -6,6 +6,7 @@
 /apps/*/.env.*.local
 /apps/*/.phpunit.cache/
 /e2e/vendor/
+/e2e/.phpunit.cache/
 /.php-cs-fixer.cache
 /compose-logs.txt
 

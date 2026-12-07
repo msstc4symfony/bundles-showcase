@@ -177,11 +177,10 @@ curl -s -XPOST localhost:8080/orders -H 'Content-Type: application/json' -d '{
   codec's JSON in a TEXT column).
 - **E-invoicing** (vo-einvoicing). `buyer.electronicAddress` is an EN 16931 BT-49 electronic address `<scheme>:<id>`
   (`0088:4000001000005` for a GLN, `EM:<e-mail>`), any EAS scheme of the right shape; `invoiceTypeCode` is BT-3 (`380`
-  commercial invoice when absent, `381` credit note …). Both come back in every order answer. `GET /orders/{id}` masks the
-  electronic address by default (`"EM:***"`, `"9999:***"`): it shows the identifier only for an allowlist of
-  organisation schemes (GLN 0088, DUNS 0060, SIRET 0009, KBO 0208, KvK 0106, the SE and NO organisation numbers 0007 and
-  0192, Leitweg-ID 0204 and the Peppol VAT schemes 99xx) and only when it contains no `@`; the lookup by VAT number
-  shows no buyer data at all. Columns `buyer_electronic_address`
+  commercial invoice when absent, `381` credit note …). The `POST` answer shows the electronic address in full;
+  `GET /orders/{id}` shows its scheme only (`"EM:***"`, `"0088:***"`), because the identifier is free text under any
+  scheme (a name, a phone number or an e-mail fits every one); the lookup by VAT number shows no buyer data at all. The
+  invoice type code is in both answers. Columns `buyer_electronic_address`
   (`einv_electronic_address`) and `invoice_type_code` (`einv_invoice_type_code`, default `380` for older orders).
 - **USDT payout** (vo-crypto). `{"usdt": {"network": "tron"|"ethereum", "address": …}}`, alone in `payment`.
   orders parses the address with `AddressParser::parse($address, $network)` for the network the buyer named and never
@@ -189,8 +188,8 @@ curl -s -XPOST localhost:8080/orders -H 'Content-Type: application/json' -d '{
   `payment.usdt.address` that does not quote it. Tron stores its base58 form (the `41…` hex form is accepted), Ethereum
   the EIP-55 form, so a lower-case address comes back mixed case. orders stores it (`payment_tron_address`,
   `payment_evm_address`), sends it in `ProcessPayment` (`tronAddress`, `evmAddress`), billing stores it (`tron_address`,
-  `evm_address`) and decides by the amount limit alone, as for a card. A wallet address is public: every answer shows it
-  in full (`payment.usdt`). **Safety note:** a well-formed address with a valid checksum proves neither that it belongs
+  `evm_address`) and decides by the amount limit alone, as for a card. A wallet address is public: the `POST` answer and
+  `GET /orders/{id}` show it in full (`payment.usdt`); the lookup by VAT number shows no payment. **Safety note:** a well-formed address with a valid checksum proves neither that it belongs
   to the buyer nor that the token is on that network (USDT exists on Tron, Ethereum and others, and an EVM address is
   valid on every EVM chain); a real payout confirms both out of band.
 
@@ -243,9 +242,13 @@ document and every answer hold `masked()` (`411111******1111`). The gateway's id
 as an HMAC-SHA256 fingerprint keyed with `IDEMPOTENCY_FINGERPRINT_KEY` (a plain hash of a body with a card number,
 next to the masked card of the stored answer, could be brute-forced). The committed default key is public and only
 for this stand: any real deployment sets its own secret of at least 32 characters. The answer it keeps for 24 h is the
-full `POST` answer, so Redis holds the buyer's postal address, e-mail, name and electronic address in clear for that
-time (personal data the masked `GET` view hides), but neither IBAN, Russian account nor card in clear. Storing a masked
-answer instead is an open decision. The VAT number of `GET /orders/by-vat/…` is part of the URL, so it
+full `POST` answer (the buyer's postal address, e-mail, name and electronic address, the masked IBAN, Russian account and
+card), stored AES-256-GCM encrypted: the key is HMAC-SHA256 of `IDEMPOTENCY_FINGERPRINT_KEY` over `answer|` and the
+client's `Idempotency-Key`, the random 12-byte nonce and the tag are stored with the ciphertext, and the key itself is
+never stored, so Redis holds no answer in clear. A replay decrypts and returns the identical answer. An entry that does
+not decrypt (tampered, or written under another secret) answers 503 `idempotency_unavailable` and is logged; it is never
+treated as a miss, because the first request already created the order. Entries of the earlier clear format
+(`idempotency_v3_`) are never read again (`idempotency_v4_`). The VAT number of `GET /orders/by-vat/…` is part of the URL, so it
 reaches the request logs (`extra.url`) and the spans; it is a public business identifier, which the showcase accepts.
 The Elasticsearch document adds the canonical
 `currency`, `invoiceTypeCode`, `buyerCountry`, `buyerVatNumber`, the masked `buyerAddress`, `items` (nested) and

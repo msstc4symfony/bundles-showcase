@@ -17,7 +17,7 @@ check: ## Quality gate (needs Postgres on 127.0.0.1:5432: docker compose up -d p
 			&& { [ ! -d migrations ] || { php bin/console doctrine:database:create --env=test --if-not-exists -q && php bin/console doctrine:migrations:migrate --env=test -n -q; }; } \
 			&& vendor/bin/phpstan analyse --no-progress --memory-limit=512M && vendor/bin/phpunit) || exit 1; \
 	done
-	cd e2e && composer validate --strict --no-check-publish -q && composer audit --locked && vendor/bin/phpstan analyse --no-progress
+	cd e2e && composer validate --strict --no-check-publish -q && composer audit --locked && vendor/bin/phpstan analyse --no-progress && vendor/bin/phpunit
 	vendor/bin/php-cs-fixer check
 	$(MAKE) --no-print-directory rector RECTOR_FLAGS=--dry-run
 	$(MAKE) --no-print-directory image-pins

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "efada30d898adc967d412cf660636d58",
+    "content-hash": "8fbce54d40ba5fcd2e83e05d322b8932",
     "packages": [
         {
             "name": "baldinof/roadrunner-bundle",
@@ -9247,7 +9247,8 @@
     "platform": {
         "php": ">=8.4",
         "ext-ctype": "*",
-        "ext-iconv": "*"
+        "ext-iconv": "*",
+        "ext-openssl": "*"
     },
     "platform-dev": {},
     "plugin-api-version": "2.11.0"

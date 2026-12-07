@@ -170,7 +170,7 @@ final class IdempotencyStoreTest extends TestCase
         self::assertStringNotContainsString(hash('sha256', $body), $stored);
         self::assertStringNotContainsString(hash('sha256', 'key-a'), $stored);
         self::assertStringContainsString(hash_hmac('sha256', $body, self::FINGERPRINT_KEY), $stored);
-        self::assertStringContainsString('idempotency_v3_' . hash_hmac('sha256', 'key-a', self::FINGERPRINT_KEY), $stored);
+        self::assertStringContainsString('idempotency_v4_' . hash_hmac('sha256', 'key-a', self::FINGERPRINT_KEY), $stored);
     }
 
     public function testRefusesAShortFingerprintKey(): void
@@ -190,6 +190,85 @@ final class IdempotencyStoreTest extends TestCase
         }
 
         self::assertSame('order-again', $store->remember('key-a', 'body-1', $this->create('order-again')));
+    }
+
+    public function testTheAnswerIsStoredEncryptedAndAReplayGetsTheIdenticalBody(): void
+    {
+        $cache = new ArrayAdapter();
+        $store = new IdempotencyStore($cache, new LockFactory(new InMemoryStore()), new NullLogger(), self::FINGERPRINT_KEY);
+        $answer = '{"buyer":{"email":"buyer@example.com","address":{"lines":["Musterstraße 1"],"locality":"Musterstadt","postalCode":"12345"}}}';
+
+        self::assertSame($answer, $store->remember('key-a', 'body-1', $this->create($answer)));
+        self::assertSame($answer, $store->remember('key-a', 'body-1', $this->create('order-duplicate')));
+        self::assertSame(1, $this->creations);
+
+        $stored = json_encode($cache->getValues(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+        foreach (['buyer@example.com', 'Musterstraße', 'Musterstadt', '12345', 'buyer', 'address'] as $clear) {
+            self::assertStringNotContainsString($clear, $stored);
+        }
+    }
+
+    public function testAnotherIdempotencyKeyCannotDecryptTheAnswer(): void
+    {
+        $cache = new ArrayAdapter();
+        $store = new IdempotencyStore($cache, new LockFactory(new InMemoryStore()), new NullLogger(), self::FINGERPRINT_KEY);
+        $store->remember('key-a', 'body-1', $this->create('order-1'));
+
+        $values = $cache->getValues();
+        self::assertCount(1, $values);
+        $copied = $cache->getItem('idempotency_v4_' . hash_hmac('sha256', 'key-b', self::FINGERPRINT_KEY));
+        $cache->save($copied->set($cache->getItem((string) array_key_first($values))->get()));
+
+        $this->assertUnavailableWithoutCreating($store, 'key-b');
+    }
+
+    /**
+     * The first request already reached orders: an answer that does not decrypt is an error, never a reason to create
+     * the order again.
+     */
+    public function testATamperedAnswerIsUnavailableAndNotCreatedAgain(): void
+    {
+        $cache = new ArrayAdapter();
+        $logger = new RecordingLogger();
+        $store = new IdempotencyStore($cache, new LockFactory(new InMemoryStore()), $logger, self::FINGERPRINT_KEY);
+        $store->remember('key-a', 'body-1', $this->create('order-1'));
+        foreach (array_keys($cache->getValues()) as $id) {
+            $item = $cache->getItem($id);
+            $stored = $item->get();
+            self::assertIsString($stored);
+            $entry = json_decode($stored, true, flags: JSON_THROW_ON_ERROR);
+            self::assertIsArray($entry);
+            self::assertIsString($entry['value'] ?? null);
+            $raw = base64_decode($entry['value'], true);
+            self::assertIsString($raw);
+            $entry['value'] = base64_encode(substr($raw, 0, -1) . \chr(\ord(substr($raw, -1)) ^ 1));
+            $cache->save($item->set(json_encode($entry, JSON_THROW_ON_ERROR)));
+        }
+
+        $this->assertUnavailableWithoutCreating($store, 'key-a');
+        self::assertTrue($logger->has('error', 'A stored idempotent answer could not be decrypted'));
+    }
+
+    public function testAClearAnswerOfTheV3FormatIsNeverRead(): void
+    {
+        $cache = new ArrayAdapter();
+        $v3 = $cache->getItem('idempotency_v3_' . hash_hmac('sha256', 'key-a', self::FINGERPRINT_KEY));
+        $cache->save($v3->set(json_encode(['fingerprint' => hash_hmac('sha256', 'body-1', self::FINGERPRINT_KEY), 'value' => 'clear-answer'], JSON_THROW_ON_ERROR)));
+        $store = new IdempotencyStore($cache, new LockFactory(new InMemoryStore()), new NullLogger(), self::FINGERPRINT_KEY);
+
+        self::assertSame('order-1', $store->remember('key-a', 'body-1', $this->create('order-1')));
+    }
+
+    private function assertUnavailableWithoutCreating(IdempotencyStore $store, string $key): void
+    {
+        $before = $this->creations;
+
+        try {
+            $store->remember($key, 'body-1', $this->create('order-again'));
+            self::fail('An undecryptable answer must be reported.');
+        } catch (IdempotencyUnavailable) {
+            self::assertSame($before, $this->creations);
+        }
     }
 
     private function assertUnavailable(IdempotencyStore $store): void

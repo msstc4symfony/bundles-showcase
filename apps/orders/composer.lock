@@ -2225,7 +2225,8 @@
                 "issues": "https://github.com/msstc4php/vo-base-bundle/issues",
                 "source": "https://github.com/msstc4php/vo-base-bundle/tree/v2.4.0"
             },
-            "time": "2026-12-05T06:06:25+00:00"
+            "time": "2026-12-05T06:06:25+00:00",
+            "published-time": "2026-12-05T11:37:12+00:00"
         },
         {
             "name": "msstc4php/vo-base-doctrine",
@@ -2384,7 +2385,8 @@
                 "issues": "https://github.com/msstc4php/vo-crypto/issues",
                 "source": "https://github.com/msstc4php/vo-crypto/tree/v0.1.0"
             },
-            "time": "2026-12-04T13:46:37+00:00"
+            "time": "2026-12-04T13:46:37+00:00",
+            "published-time": "2026-12-04T14:18:44+00:00"
         },
         {
             "name": "msstc4php/vo-crypto-doctrine",
@@ -2463,7 +2465,8 @@
                 "issues": "https://github.com/msstc4php/vo-crypto-doctrine/issues",
                 "source": "https://github.com/msstc4php/vo-crypto-doctrine/tree/v0.1.0"
             },
-            "time": "2026-12-04T13:46:37+00:00"
+            "time": "2026-12-04T13:46:37+00:00",
+            "published-time": "2026-12-04T18:42:10+00:00"
         },
         {
             "name": "msstc4php/vo-documents",
@@ -2689,7 +2692,8 @@
                 "issues": "https://github.com/msstc4php/vo-einvoicing/issues",
                 "source": "https://github.com/msstc4php/vo-einvoicing/tree/v0.1.0"
             },
-            "time": "2026-12-04T13:46:37+00:00"
+            "time": "2026-12-04T13:46:37+00:00",
+            "published-time": "2026-12-04T13:53:01+00:00"
         },
         {
             "name": "msstc4php/vo-einvoicing-doctrine",
@@ -2767,7 +2771,8 @@
                 "issues": "https://github.com/msstc4php/vo-einvoicing-doctrine/issues",
                 "source": "https://github.com/msstc4php/vo-einvoicing-doctrine/tree/v0.1.0"
             },
-            "time": "2026-12-04T13:46:37+00:00"
+            "time": "2026-12-04T13:46:37+00:00",
+            "published-time": "2026-12-04T14:18:41+00:00"
         },
         {
             "name": "msstc4php/vo-finance",
@@ -3481,7 +3486,8 @@
                 "issues": "https://github.com/msstc4php/vo-postal/issues",
                 "source": "https://github.com/msstc4php/vo-postal/tree/v0.1.0"
             },
-            "time": "2026-12-04T15:02:59+00:00"
+            "time": "2026-12-04T15:02:59+00:00",
+            "published-time": "2026-12-04T18:42:17+00:00"
         },
         {
             "name": "msstc4php/vo-postal-doctrine",
@@ -3560,7 +3566,8 @@
                 "issues": "https://github.com/msstc4php/vo-postal-doctrine/issues",
                 "source": "https://github.com/msstc4php/vo-postal-doctrine/tree/v0.1.0"
             },
-            "time": "2026-12-04T15:04:08+00:00"
+            "time": "2026-12-04T15:04:08+00:00",
+            "published-time": "2026-12-05T05:56:56+00:00"
         },
         {
             "name": "msstc4symfony/healthcheck-bundle",
@@ -14132,5 +14139,5 @@
         "ext-iconv": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

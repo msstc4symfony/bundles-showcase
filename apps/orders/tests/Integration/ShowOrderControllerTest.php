@@ -94,7 +94,7 @@ final class ShowOrderControllerTest extends WebTestCase
         );
     }
 
-    public function testShowsABusinessElectronicAddressAndTheUsdtAddressInFull(): void
+    public function testShowsOnlyTheSchemeOfAnElectronicAddressAndTheUsdtAddressInFull(): void
     {
         $client = self::createClient();
         $client->jsonRequest('POST', '/orders', [
@@ -114,7 +114,7 @@ final class ShowOrderControllerTest extends WebTestCase
         self::assertIsArray($body);
         self::assertSame('381', $body['invoiceTypeCode'] ?? null);
         self::assertIsArray($body['buyer'] ?? null);
-        self::assertSame('0088:4000001000005', $body['buyer']['electronicAddress'] ?? null);
+        self::assertSame('0088:***', $body['buyer']['electronicAddress'] ?? null);
         self::assertSame(
             ['method' => 'usdt', 'maskedIban' => null, 'bic' => null, 'maskedRuAccount' => null, 'bik' => null, 'maskedCard' => null, 'usdt' => ['network' => 'ethereum', 'address' => '0x0123456789abcDEF0123456789abCDef01234567'], 'reference' => null],
             $body['payment'] ?? null,

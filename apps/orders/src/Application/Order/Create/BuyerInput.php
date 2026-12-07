@@ -24,6 +24,9 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
  */
 final readonly class BuyerInput
 {
+    /** Built once, for the validator and the Action: the address, the library's refusal, or null when not buildable. */
+    private PostalAddress|InvalidPostalCodeException|InvalidPostalAddressException|null $postal;
+
     public function __construct(
         public ?EmailAddress $email = null,
         public ?CountryCode $country = null,
@@ -33,6 +36,7 @@ final readonly class BuyerInput
         public ?AddressInput $address = null,
         public ?ElectronicAddress $electronicAddress = null,
     ) {
+        $this->postal = $address instanceof AddressInput && $country instanceof CountryCode ? $this->postal($address, $country) : null;
     }
 
     /**
@@ -51,16 +55,10 @@ final readonly class BuyerInput
             return;
         }
 
-        // A line of another type is already a violation of AddressInput.
-        if (array_any($this->address->lines, static fn (mixed $line): bool => !\is_string($line))) {
-            return;
-        }
-
-        try {
-            $this->address->toPostalAddress($this->country);
-        } catch (InvalidPostalCodeException) {
+        $postal = $this->postal;
+        if ($postal instanceof InvalidPostalCodeException) {
             $context->buildViolation("This value is not a valid postal code in the buyer's country.")->atPath('address.postalCode')->addViolation();
-        } catch (InvalidPostalAddressException) {
+        } elseif ($postal instanceof InvalidPostalAddressException) {
             $context->buildViolation('This value is not a valid postal address.')->atPath('address')->addViolation();
         }
     }
@@ -76,6 +74,24 @@ final readonly class BuyerInput
             return null;
         }
 
-        return $this->address->toPostalAddress($this->country ?? throw new LogicException('A postal address without a country passed validation.'));
+        return $this->postal instanceof PostalAddress
+            ? $this->postal
+            : throw new LogicException('A postal address that was refused or had no country passed validation.', previous: $this->postal);
+    }
+
+    /**
+     * Null for a line of another type: that is already a violation of AddressInput.
+     */
+    private function postal(AddressInput $address, CountryCode $country): PostalAddress|InvalidPostalCodeException|InvalidPostalAddressException|null
+    {
+        if (array_any($address->lines, static fn (mixed $line): bool => !\is_string($line))) {
+            return null;
+        }
+
+        try {
+            return $address->toPostalAddress($country);
+        } catch (InvalidPostalCodeException|InvalidPostalAddressException $refused) {
+            return $refused;
+        }
     }
 }

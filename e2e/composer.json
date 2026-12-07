@@ -11,13 +11,19 @@
         "webmozart/assert": "^2.0"
     },
     "require-dev": {
+        "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan": "^2.1",
         "phpstan/phpstan-webmozart-assert": "^2.0",
-        "phpstan/extension-installer": "^1.4"
+        "phpunit/phpunit": "^13.3"
     },
     "autoload": {
         "psr-4": {
             "App\\E2e\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "App\\E2e\\Tests\\": "tests/"
         }
     },
     "config": {

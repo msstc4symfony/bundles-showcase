@@ -1673,7 +1673,8 @@
                 "issues": "https://github.com/msstc4php/vo-base-bundle/issues",
                 "source": "https://github.com/msstc4php/vo-base-bundle/tree/v2.4.0"
             },
-            "time": "2026-12-05T06:06:25+00:00"
+            "time": "2026-12-05T06:06:25+00:00",
+            "published-time": "2026-12-05T11:37:12+00:00"
         },
         {
             "name": "msstc4php/vo-base-doctrine",
@@ -1832,7 +1833,8 @@
                 "issues": "https://github.com/msstc4php/vo-crypto/issues",
                 "source": "https://github.com/msstc4php/vo-crypto/tree/v0.1.0"
             },
-            "time": "2026-12-04T13:46:37+00:00"
+            "time": "2026-12-04T13:46:37+00:00",
+            "published-time": "2026-12-04T14:18:44+00:00"
         },
         {
             "name": "msstc4php/vo-crypto-doctrine",
@@ -1911,7 +1913,8 @@
                 "issues": "https://github.com/msstc4php/vo-crypto-doctrine/issues",
                 "source": "https://github.com/msstc4php/vo-crypto-doctrine/tree/v0.1.0"
             },
-            "time": "2026-12-04T13:46:37+00:00"
+            "time": "2026-12-04T13:46:37+00:00",
+            "published-time": "2026-12-04T18:42:10+00:00"
         },
         {
             "name": "msstc4php/vo-finance",
@@ -11459,5 +11462,5 @@
         "ext-iconv": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
