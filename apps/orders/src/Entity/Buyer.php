@@ -25,8 +25,22 @@ use MSSTC4PHP\ValueObject\Postal\PostalAddress;
 #[ORM\Embeddable]
 final readonly class Buyer
 {
-    /** The EAS scheme of an e-mail address (EN 16931 BT-49): its identifier is personal data. */
-    private const string MAIL_SCHEME = 'EM';
+    /**
+     * EAS schemes whose identifier names an organisation, shown in full to a reader without the buyer's consent:
+     * 0007 SE organisation number, 0009 FR SIRET, 0060 DUNS, 0088 GLN, 0106 NL KvK, 0192 NO organisation number,
+     * 0204 DE Leitweg-ID, 0208 BE KBO, and the Peppol VAT schemes (9906 IT, 9910 HU, 9914 AT, 9920 ES, 9922 to 9953
+     * one per country from AD to VA, 9957 FR). The meanings come from the Peppol EAS code list, which vo-einvoicing
+     * does not bundle.
+     *
+     * @var list<non-empty-string>
+     */
+    private const array ORGANISATION_SCHEMES = [
+        '0007', '0009', '0060', '0088', '0106', '0192', '0204', '0208',
+        '9906', '9910', '9914', '9920',
+        '9922', '9923', '9924', '9925', '9926', '9927', '9928', '9929', '9930', '9931', '9932', '9933', '9934', '9935',
+        '9936', '9937', '9938', '9939', '9940', '9941', '9942', '9943', '9944', '9945', '9946', '9947', '9948', '9949',
+        '9950', '9951', '9952', '9953', '9957',
+    ];
 
     /**
      * @throws InvalidArgumentException when the address is not in the buyer's country
@@ -57,8 +71,9 @@ final readonly class Buyer
     }
 
     /**
-     * The electronic address as a reader without the buyer's consent may see it: an e-mail identifier hidden, any
-     * other scheme (a GLN, a company or VAT identifier) in full.
+     * The electronic address as a reader without the buyer's consent may see it: in full only for a scheme of an
+     * organisation identifier and an identifier without '@'; any other scheme (e-mail, an unknown or a personal one)
+     * as `<scheme>:***`. An allowlist, because vo-einvoicing accepts every EAS scheme of the right shape.
      */
     public function maskedElectronicAddress(): ?string
     {
@@ -66,6 +81,11 @@ final readonly class Buyer
             return null;
         }
 
-        return $this->electronicAddress->scheme() === self::MAIL_SCHEME ? self::MAIL_SCHEME . ':***' : $this->electronicAddress->value;
+        $scheme = $this->electronicAddress->scheme();
+        $identifier = $this->electronicAddress->identifier();
+
+        return \in_array($scheme, self::ORGANISATION_SCHEMES, true) && !str_contains($identifier, '@')
+            ? $this->electronicAddress->value
+            : $scheme . ':***';
     }
 }

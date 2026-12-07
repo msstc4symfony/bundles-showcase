@@ -82,8 +82,10 @@
   строже брифа); лог Action — `buyer_address` (masked) в `OutputLogBuilder`; ES — `buyerAddress` (masked, `index: false`).
 - **Redis gateway**: запрос — только HMAC, но сохранённый на 24 ч ответ POST содержит полный адрес и EM-адрес (как
   e-mail и имя раньше). Маскировать нельзя, не изменив ответ повторного запроса.
-- `ElectronicAddress` не `Maskable`: `Buyer::maskedElectronicAddress()` прячет идентификатор только схемы `EM` (`EM:***`),
-  ICD-схемы (`0088:<GLN>`) — бизнес-идентификаторы, показываются целиком. В ES не попадает.
+- `ElectronicAddress` не `Maskable`: `Buyer::maskedElectronicAddress()` маскирует по умолчанию (`<scheme>:***`); целиком —
+  только allowlist организационных схем (`ORGANISATION_SCHEMES`: 0007, 0009, 0060, 0088, 0106, 0192, 0204, 0208, VAT 99xx)
+  и только без `@` в идентификаторе (решение после security review: denylist по `EM` обходился почтой под другой
+  схемой). Значения схем — из Peppol EAS list (vo-einvoicing таблицу не поставляет). В ES не попадает.
 - `invoiceTypeCode`: колонка NOT NULL DEFAULT '380' (маппинг `options: ['default' => '380']`), отсутствие в запросе → 380.
 - USDT: `UsdtNetwork` (enum `tron|ethereum` → `Network::Tron|Evm`), сеть называет клиент, `AddressParser::tryParse()` в
   Callback `UsdtInput` (422 `payment.usdt.address`, без эха), неизвестная сеть — ошибка денормализации enum

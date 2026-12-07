@@ -175,10 +175,15 @@ final class OrderTest extends TestCase
         self::assertFalse(new Buyer(electronicAddress: ElectronicAddress::from('0088:4000001000005'))->isEmpty());
     }
 
+    #[TestWith(['0088:4000001000005', '0088:4000001000005'])]
+    #[TestWith(['9930:DE123456789', '9930:DE123456789'])]
     #[TestWith(['EM:buyer@example.com', 'EM:***'])]
     #[TestWith(['em:buyer@example.com', 'EM:***'])]
-    #[TestWith(['0088:4000001000005', '0088:4000001000005'])]
-    public function testOnlyAnEmailElectronicAddressIsMasked(string $address, string $masked): void
+    #[TestWith(['0088:buyer@example.com', '0088:***'])]
+    #[TestWith(['9999:4000001000005', '9999:***'])]
+    #[TestWith(['AQ:buyer@example.com', 'AQ:***'])]
+    #[TestWith(['9918:DE89370400440532013000', '9918:***'])]
+    public function testOnlyAnOrganisationIdentifierOfAnAllowedSchemeIsShownInFull(string $address, string $masked): void
     {
         self::assertSame($masked, new Buyer(electronicAddress: ElectronicAddress::from($address))->maskedElectronicAddress());
         self::assertNull(new Buyer()->maskedElectronicAddress());
