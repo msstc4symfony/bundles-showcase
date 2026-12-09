@@ -20,7 +20,7 @@ client ──HTTP──▶ gateway ──HTTP──▶ orders ──AMQP: Proces
 |---|---|---|
 | `gateway` | Public `POST /orders`, `GET /orders/{id}` and `GET /orders/by-vat/{vatNumber}`. Proxies to orders and makes `POST` idempotent through the `Idempotency-Key` header, using a Redis cache and a Redis lock. | RoadRunner |
 | `orders` | Stores the order as `pending`, then sends `ProcessPayment` and indexes the order in Elasticsearch through FOSElasticaBundle. Applies `PaymentProcessed` and moves the order to `paid` or `declined`. | RoadRunner + `messenger:consume payment_processed`; one-shots `orders-migrate` (schema) and `orders-search-index` (Elasticsearch index) before start |
-| `billing` | Records the payment. Amounts above `BILLING_DECLINE_ABOVE` (100000, in minor units of the order's currency: EUR 1 000.00, PLN 1 000.00 and JPY 100 000 alike) are declined. Runs the Scheduler task `ReconcilePayments` every 15 seconds. | RoadRunner (service routes) + `messenger:consume process_payment` + `billing-scheduler` (`messenger:consume scheduler_billing`) |
+| `billing` | Records the payment. Amounts above `BILLING_DECLINE_ABOVE` (100000, in minor units of the order's currency: EUR 1 000.00, PLN 1 000.00 and JPY 100 000 alike) are declined. Runs the Scheduler task `ReconcilePayments` every 15 seconds and the hand-built schedule task `SweepExpiredHolds` every 20 seconds. | RoadRunner (service routes) + `messenger:consume process_payment` + `billing-scheduler` (`messenger:consume scheduler_billing scheduler_billing_sweeps`) |
 
 Infrastructure: PostgreSQL 18, Redis 7, RabbitMQ 4, Elasticsearch 9 (single node, used by orders). Observability: Prometheus, Alertmanager, Loki, Tempo, Alloy and Grafana.
 
@@ -105,7 +105,7 @@ messages stamped by 1.x cannot be decoded.
 | [tracing-bridge-profiling](https://github.com/msstc4symfony/tracing-bridge-profiling) | Every non-detached profiling span runs in its own trace span; its `profiling` record carries `trace_span_id` and `trace_parent_span_id` in `context` |
 | [tracing-bridge-otlp](https://github.com/msstc4symfony/tracing-bridge-otlp) | Every sampled profiling span exported over OTLP with the trace and span ids of the logs, HTTP calls as CLIENT spans that the callee's request span hangs under, plus the logs over OTLP; one export per request or message; a stopped collector costs one `OTLP span export failed` and one `OTLP log export failed` warning per 30 seconds and the OTLP records of that time — the stderr lines still reach Loki (e2e `@chaos`) |
 | [logic-bundle](https://github.com/msstc4symfony/logic-bundle) | orders creates an order through an `Action` (`src/Application/Order/Create/`): `Start/Finish application action` log records around it and validation of its `Input`. No lock: the gateway idempotency store already serialises duplicate `POST /orders`, and a non-blocking lock would answer 409 instead of the stored response |
-| [slo-bundle](https://github.com/msstc4symfony/slo-bundle) | Six SLOs (see [SLOs](#slos)), one on a Scheduler task and one on a console command run outside Messenger, both with the run metrics `symfony_slo_scheduled_task_*{task}`, the coverage gate of `make check`, `symfony_slo_events_total{slo,objective,revision,result}` on `/_/metrics`, and the generated recording rules, alerts and Grafana dashboards loaded by Prometheus and Grafana |
+| [slo-bundle](https://github.com/msstc4symfony/slo-bundle) | Seven SLOs (see [SLOs](#slos)), one on a Scheduler task, one on a message of a hand-built schedule (`#[ScheduledTask]`) and one on a console command run outside Messenger, all with the run metrics `symfony_slo_scheduled_task_*{task}`, the coverage gate of `make check`, `symfony_slo_events_total{slo,objective,revision,result}` on `/_/metrics`, and the generated recording rules, alerts and Grafana dashboards loaded by Prometheus and Grafana |
 | [slo-bridge-logic](https://github.com/msstc4symfony/slo-bridge-logic) | orders: `SloMiddleware` in the Action chain measures `orders.create_order` on the create Action |
 | [slo-bridge-profiling](https://github.com/msstc4symfony/slo-bridge-profiling) | orders: every measured operation (`orders.search_index`) runs in a profiling span `operation orders.search_index` |
 
@@ -273,6 +273,7 @@ Each app declares its SLOs with [slo-bundle](https://github.com/msstc4symfony/sl
 | `gateway.create_order` | route `gateway_create_order` (`POST /orders`) | availability 99.5, latency 200ms / 99 | dedicated, dedicated |
 | `billing.process_payment` | `ProcessPaymentHandler` (`ProcessPayment`, billing-worker) | availability 99.9, latency 1s / 99 | existing_series, existing_series |
 | `billing.reconcile_payments` | Scheduler task `App\Scheduler\ReconcilePayments::__invoke` (schedule `billing`, billing-scheduler) | availability 99, latency 5s / 99 (also the run deadline) | dedicated, dedicated |
+| `billing.sweep_expired_holds` | `SweepExpiredHoldsHandler` of the message `App\Scheduler\SweepExpiredHolds`, marked `#[ScheduledTask]` (hand-built schedule `billing_sweeps`, billing-scheduler; point `message:App\Scheduler\SweepExpiredHolds`) | availability 99, run deadline 10s | dedicated |
 | `billing.close_day` | console command `app:billing:close-day` (`App\Console\CloseDayCommand`, point `command:app:billing:close-day`) | availability 99, run deadline 1m | dedicated |
 | `orders.create_order` | the create Action `App\Application\Order\Create\Action` | availability 99.9, latency 300ms / 99 | existing_series, dedicated |
 | `orders.search_index` | operation in `ElasticaOrderIndex::add()` (`msstc4symfony_slo.operations`) | availability 99, latency 100ms / 99 | dedicated, dedicated |
@@ -281,7 +282,7 @@ Every other route and handler carries `#[IgnoreMonitoring(reason)]`. Orders' `Cr
 the `orders.create_order` Action SLO covers it, while `gateway.create_order` also catches the 422 and 5xx answers that
 never reach the Action. `ReconcilePayments` has nothing to reconcile: it fails while the Redis key
 `showcase:billing:reconcile:fail` exists (`docker compose exec redis redis-cli -n 4 set showcase:billing:reconcile:fail 1`,
-`del` to heal), which turns its runs into bad availability events. `app:billing:close-day` stands for a job run by
+`del` to heal), which turns its runs into bad availability events; `SweepExpiredHolds` is a no-op that always succeeds. `app:billing:close-day` stands for a job run by
 cron or a Kubernetes CronJob: a run is measured when the command is the top-level command and standard input is not a
 terminal (`docker compose exec -T billing-scheduler php bin/console app:billing:close-day`, add `--fail` for a bad
 run; `docker compose exec` without `-T` allocates a TTY and is not measured). The generation selector is
@@ -331,7 +332,8 @@ short-window rules and the alerts every minute (group `slo-<name>`).
 Each scheduled task also has `SloScheduledTaskNotRunning` (severity `ticket`, group `slo-<name>-not-running`, every
 minute), which fires when the task has not started for longer than its stopped-after interval, read from the gauge
 `symfony_slo_scheduled_task_last_started_timestamp_seconds{task}`: `6m` for `ReconcilePayments` (derived from its
-15-second period) and `25h` for `app:billing:close-day` (declared, `#[Slo(stoppedAfter: '25h')]`: a command has no
+15-second period), `5m` for `SweepExpiredHolds` (declared: a hand-built schedule is not read at compile time, so the
+interval is never derived) and `25h` for `app:billing:close-day` (declared, `#[Slo(stoppedAfter: '25h')]`: a command has no
 schedule to derive it from). The close-day command runs only when e2e or you run it, so on a stack older than 25 hours
 without a run its `never_started` / `stale` alert fires and reaches `slo-ticket`.
 

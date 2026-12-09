@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0c63ccdd52772b52fd45c6ea01f92985",
+    "content-hash": "a09d8afafa5663c10e8b88c88d21825c",
     "packages": [
         {
             "name": "baldinof/roadrunner-bundle",
@@ -2579,16 +2579,16 @@
         },
         {
             "name": "msstc4symfony/slo-bundle",
-            "version": "v1.6.1",
+            "version": "v1.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/msstc4symfony/slo-bundle.git",
-                "reference": "572404afd094f3d805a6ae26659ecf71bd2e7d0c"
+                "reference": "ecba501dba23f762d746b79de916f2fc9df1024e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/msstc4symfony/slo-bundle/zipball/572404afd094f3d805a6ae26659ecf71bd2e7d0c",
-                "reference": "572404afd094f3d805a6ae26659ecf71bd2e7d0c",
+                "url": "https://api.github.com/repos/msstc4symfony/slo-bundle/zipball/ecba501dba23f762d746b79de916f2fc9df1024e",
+                "reference": "ecba501dba23f762d746b79de916f2fc9df1024e",
                 "shasum": ""
             },
             "require": {
@@ -2624,7 +2624,7 @@
                 "msstc4symfony/logic-bundle": "To declare SLOs on logic-bundle Actions (with msstc4symfony/slo-bridge-logic)",
                 "msstc4symfony/slo-bridge-logic": "To discover and measure msstc4symfony/logic-bundle Actions as SLO points",
                 "msstc4symfony/slo-bridge-profiling": "To open a msstc4symfony/profiling-bundle span around every SLO operation",
-                "symfony/messenger": "To declare SLOs on Messenger messages",
+                "symfony/messenger": "To declare SLOs on Messenger messages and on #[ScheduledTask] messages of hand-built schedules",
                 "symfony/scheduler": "To declare SLOs on Symfony Scheduler tasks (#[AsCronTask], #[AsPeriodicTask])"
             },
             "type": "symfony-bundle",
@@ -2656,10 +2656,10 @@
             ],
             "support": {
                 "issues": "https://github.com/msstc4symfony/slo-bundle/issues",
-                "source": "https://github.com/msstc4symfony/slo-bundle/tree/v1.6.1"
+                "source": "https://github.com/msstc4symfony/slo-bundle/tree/v1.7.0"
             },
-            "time": "2026-12-09T10:23:04+00:00",
-            "published-time": "2026-12-09T10:30:18+00:00"
+            "time": "2026-12-09T16:26:44+00:00",
+            "published-time": "2026-12-09T16:37:11+00:00"
         },
         {
             "name": "msstc4symfony/sql-labeller",

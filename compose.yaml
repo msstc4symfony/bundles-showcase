@@ -133,12 +133,13 @@ services:
     depends_on:
       billing: { condition: service_healthy }
 
-  # Schedule "billing" (ReconcilePayments) runs only where its transport scheduler_billing is consumed.
-  # Exactly one replica: the schedule has no state or lock, so a second consumer doubles every run.
+  # Schedules "billing" (ReconcilePayments) and "billing_sweeps" (SweepExpiredHolds, hand-built) run only where their
+  # transports scheduler_billing and scheduler_billing_sweeps are consumed.
+  # Exactly one replica: the schedules have no state or lock, so a second consumer doubles every run.
   billing-scheduler:
     restart: unless-stopped
     build: { context: ., dockerfile: docker/php/Dockerfile, target: app, args: { APP: billing } }
-    command: ["php", "bin/console", "messenger:consume", "scheduler_billing", "--time-limit=3600", "-vv"]
+    command: ["php", "bin/console", "messenger:consume", "scheduler_billing", "scheduler_billing_sweeps", "--time-limit=3600", "-vv"]
     environment: *billing-env
     depends_on:
       billing: { condition: service_healthy }

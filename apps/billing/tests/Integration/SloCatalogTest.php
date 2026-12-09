@@ -28,6 +28,11 @@ final class SloCatalogTest extends KernelTestCase
                 'deadline' => '5s',
                 'strategies' => ['availability' => 'dedicated', 'latency' => 'dedicated'],
             ],
+            'billing.sweep_expired_holds' => [
+                'point_type' => 'scheduled_task',
+                'deadline' => '10s',
+                'strategies' => ['availability' => 'dedicated'],
+            ],
         ], $this->declaredSlos());
     }
 

@@ -708,3 +708,17 @@
   `#[AsCronTask]`).
 - Локальный `e2e/vendor` бывает без dev-пакетов (нет phpunit) → `make check` падает на PHPStan e2e
   (`extends unknown class PHPUnit\Framework\TestCase`): `cd e2e && composer install`.
+
+## slo-bundle 1.7: задача ручного расписания `#[ScheduledTask]` (2026-12-09 UTC)
+
+- `#[AsSchedule('billing_sweeps')] BillingSweepsSchedule` (`ScheduleProviderInterface`) → `RecurringMessage::every('20 seconds',
+  new SweepExpiredHolds())`; сообщение помечено `#[ScheduledTask]`, `#[Slo]` — на `SweepExpiredHoldsHandler::__invoke`.
+  Точка `scheduled_task:message:App\Scheduler\SweepExpiredHolds`, метка `task="message:App\\Scheduler\\SweepExpiredHolds"` в PromQL.
+  Классы лежат в `App\Scheduler`, а не в `App\Message`: `App\Message\*` — копии межсервисных сообщений (conventions.md).
+- Задаче ручного расписания нужен `deadline` или latency-цель, а `stoppedAfter` не выводится из периода — объявлен `5m`
+  (без него `slo:validate` предупреждает, `slo:list` пишет `none (declare stoppedAfter)`).
+- Транспорт `scheduler_billing_sweeps` читает тот же `billing-scheduler` (второй аргумент `messenger:consume`); маршрутизация
+  Messenger не нужна — сообщения расписания обрабатываются в воркере, который читает транспорт.
+- После апгрейда до 1.7 у gateway и orders `slo:generate` ничего не переписал; в billing (с новым SLO) изменились 5 файлов
+  (recording, alerts, overview, scheduled-tasks, coverage), Alertmanager-файлы не изменились. Lock-и — `composer:2.11.3` в Docker, как в 1.6.
+- e2e 2026-12-09 UTC: 55/55 + @chaos 7/7 с первого прогона; сценарий ручного расписания проходит за ~20–40 с.

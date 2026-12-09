@@ -146,3 +146,48 @@ groups:
           severity: ticket
           slo: billing.reconcile_payments
           task: 'App\Scheduler\ReconcilePayments::__invoke'
+  - interval: 1m
+    name: slo-billing.sweep_expired_holds
+    rules:
+      - alert: SloErrorBudgetBurn
+        annotations:
+          summary: 'SLO billing.sweep_expired_holds availability burns its error budget fast (target 99%, window 30d)'
+        expr: '(slo:error_ratio:rate1h{application="showcase",slo="billing.sweep_expired_holds",objective="availability"} > 0.144 and slo:error_ratio:rate5m{application="showcase",slo="billing.sweep_expired_holds",objective="availability"} > 0.144) or (slo:error_ratio:rate6h{application="showcase",slo="billing.sweep_expired_holds",objective="availability"} > 0.06 and slo:error_ratio:rate30m{application="showcase",slo="billing.sweep_expired_holds",objective="availability"} > 0.06)'
+        labels:
+          application: showcase
+          objective: availability
+          severity: page
+          slo: billing.sweep_expired_holds
+      - alert: SloErrorBudgetBurn
+        annotations:
+          summary: 'SLO billing.sweep_expired_holds availability burns its error budget (target 99%, window 30d)'
+        expr: '(last_over_time(slo:error_ratio:rate3d{application="showcase",slo="billing.sweep_expired_holds",objective="availability"}[10m]) > 0.01 and slo:error_ratio:rate6h{application="showcase",slo="billing.sweep_expired_holds",objective="availability"} > 0.01) and on() (last_over_time(slo:window:coverage_ratio{application="showcase",slo="billing.sweep_expired_holds",objective="availability"}[10m]) >= 1)'
+        labels:
+          application: showcase
+          objective: availability
+          severity: ticket
+          slo: billing.sweep_expired_holds
+  - interval: 1m
+    name: slo-billing.sweep_expired_holds-not-running
+    rules:
+      - alert: SloScheduledTaskNotRunning
+        annotations:
+          summary: 'Scheduled task message:App\Scheduler\SweepExpiredHolds of SLO billing.sweep_expired_holds has not started for more than 5m'
+        expr: 'time() - max(symfony_slo_scheduled_task_last_started_timestamp_seconds{application="showcase",component=~"billing",task="message:App\\Scheduler\\SweepExpiredHolds"}) > 300'
+        labels:
+          application: showcase
+          reason: stale
+          severity: ticket
+          slo: billing.sweep_expired_holds
+          task: 'message:App\Scheduler\SweepExpiredHolds'
+      - alert: SloScheduledTaskNotRunning
+        annotations:
+          summary: 'Scheduled task message:App\Scheduler\SweepExpiredHolds of SLO billing.sweep_expired_holds has not started for more than 5m'
+        expr: 'absent(symfony_slo_scheduled_task_last_started_timestamp_seconds{application="showcase",component=~"billing",task="message:App\\Scheduler\\SweepExpiredHolds"})'
+        for: 5m
+        labels:
+          application: showcase
+          reason: never_started
+          severity: ticket
+          slo: billing.sweep_expired_holds
+          task: 'message:App\Scheduler\SweepExpiredHolds'

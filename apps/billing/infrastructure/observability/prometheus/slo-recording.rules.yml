@@ -633,3 +633,163 @@ groups:
           slo: billing.reconcile_payments
           window: 30d
         record: 'slo:window:coverage_ratio'
+  - interval: 1m
+    name: slo-billing.sweep_expired_holds
+    rules:
+      - expr: '(sum(clamp_min((symfony_slo_scheduled_task_started_total{application="showcase",component=~"billing",task="message:App\\Scheduler\\SweepExpiredHolds"} offset 10s - symfony_slo_scheduled_task_started_total{application="showcase",component=~"billing",task="message:App\\Scheduler\\SweepExpiredHolds"} offset 70s) - ((sum without (outcome) (symfony_slo_scheduled_task_finished_total{application="showcase",component=~"billing",task="message:App\\Scheduler\\SweepExpiredHolds"}) or (symfony_slo_scheduled_task_started_total{application="showcase",component=~"billing",task="message:App\\Scheduler\\SweepExpiredHolds"} * 0)) - (sum without (outcome) (symfony_slo_scheduled_task_finished_total{application="showcase",component=~"billing",task="message:App\\Scheduler\\SweepExpiredHolds"} offset 70s) or (symfony_slo_scheduled_task_started_total{application="showcase",component=~"billing",task="message:App\\Scheduler\\SweepExpiredHolds"} offset 70s * 0))), 0) unless ignoring (outcome) (resets(symfony_slo_scheduled_task_started_total{application="showcase",component=~"billing",task="message:App\\Scheduler\\SweepExpiredHolds"}[70s]) > 0 or resets(symfony_slo_scheduled_task_finished_total{application="showcase",component=~"billing",task="message:App\\Scheduler\\SweepExpiredHolds"}[70s]) > 0)) or vector(0))'
+        labels:
+          application: showcase
+          slo: billing.sweep_expired_holds
+          window: 30d
+        record: 'slo:unfinished_runs:step'
+      - expr: '(sum(sum_over_time(slo:unfinished_runs:step{application="showcase",slo="billing.sweep_expired_holds",objective=""}[5m])) or vector(0))'
+        labels:
+          application: showcase
+          slo: billing.sweep_expired_holds
+          window: 30d
+        record: 'slo:unfinished_runs:increase5m'
+      - expr: '(sum(sum_over_time(slo:unfinished_runs:step{application="showcase",slo="billing.sweep_expired_holds",objective=""}[30m])) or vector(0))'
+        labels:
+          application: showcase
+          slo: billing.sweep_expired_holds
+          window: 30d
+        record: 'slo:unfinished_runs:increase30m'
+      - expr: '(sum(sum_over_time(slo:unfinished_runs:step{application="showcase",slo="billing.sweep_expired_holds",objective=""}[1h])) or vector(0))'
+        labels:
+          application: showcase
+          slo: billing.sweep_expired_holds
+          window: 30d
+        record: 'slo:unfinished_runs:increase1h'
+      - expr: '(sum(sum_over_time(slo:unfinished_runs:step{application="showcase",slo="billing.sweep_expired_holds",objective=""}[6h])) or vector(0))'
+        labels:
+          application: showcase
+          slo: billing.sweep_expired_holds
+          window: 30d
+        record: 'slo:unfinished_runs:increase6h'
+      - expr: '((sum(increase(symfony_slo_events_total{application="showcase",component=~"billing",slo="billing.sweep_expired_holds",objective="availability",revision="e16395ab"}[5m])) + (sum(slo:unfinished_runs:increase5m{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0))) or ((sum(slo:unfinished_runs:increase5m{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0)) > 0)) / 300'
+        labels:
+          application: showcase
+          objective: availability
+          revision: e16395ab
+          slo: billing.sweep_expired_holds
+          window: 30d
+        record: 'slo:events:rate5m'
+      - expr: '((sum(increase(symfony_slo_events_total{application="showcase",component=~"billing",slo="billing.sweep_expired_holds",objective="availability",revision="e16395ab",result="bad"}[5m])) or vector(0)) + (sum(slo:unfinished_runs:increase5m{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0))) / (((sum(increase(symfony_slo_events_total{application="showcase",component=~"billing",slo="billing.sweep_expired_holds",objective="availability",revision="e16395ab"}[5m])) + (sum(slo:unfinished_runs:increase5m{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0))) or ((sum(slo:unfinished_runs:increase5m{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0)) > 0)) > 0)'
+        labels:
+          application: showcase
+          objective: availability
+          revision: e16395ab
+          slo: billing.sweep_expired_holds
+          window: 30d
+        record: 'slo:error_ratio:rate5m'
+      - expr: '((sum(increase(symfony_slo_events_total{application="showcase",component=~"billing",slo="billing.sweep_expired_holds",objective="availability",revision="e16395ab"}[30m])) + (sum(slo:unfinished_runs:increase30m{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0))) or ((sum(slo:unfinished_runs:increase30m{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0)) > 0)) / 1800'
+        labels:
+          application: showcase
+          objective: availability
+          revision: e16395ab
+          slo: billing.sweep_expired_holds
+          window: 30d
+        record: 'slo:events:rate30m'
+      - expr: '((sum(increase(symfony_slo_events_total{application="showcase",component=~"billing",slo="billing.sweep_expired_holds",objective="availability",revision="e16395ab",result="bad"}[30m])) or vector(0)) + (sum(slo:unfinished_runs:increase30m{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0))) / (((sum(increase(symfony_slo_events_total{application="showcase",component=~"billing",slo="billing.sweep_expired_holds",objective="availability",revision="e16395ab"}[30m])) + (sum(slo:unfinished_runs:increase30m{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0))) or ((sum(slo:unfinished_runs:increase30m{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0)) > 0)) > 0)'
+        labels:
+          application: showcase
+          objective: availability
+          revision: e16395ab
+          slo: billing.sweep_expired_holds
+          window: 30d
+        record: 'slo:error_ratio:rate30m'
+      - expr: '((sum(increase(symfony_slo_events_total{application="showcase",component=~"billing",slo="billing.sweep_expired_holds",objective="availability",revision="e16395ab"}[1h])) + (sum(slo:unfinished_runs:increase1h{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0))) or ((sum(slo:unfinished_runs:increase1h{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0)) > 0)) / 3600'
+        labels:
+          application: showcase
+          objective: availability
+          revision: e16395ab
+          slo: billing.sweep_expired_holds
+          window: 30d
+        record: 'slo:events:rate1h'
+      - expr: '((sum(increase(symfony_slo_events_total{application="showcase",component=~"billing",slo="billing.sweep_expired_holds",objective="availability",revision="e16395ab",result="bad"}[1h])) or vector(0)) + (sum(slo:unfinished_runs:increase1h{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0))) / (((sum(increase(symfony_slo_events_total{application="showcase",component=~"billing",slo="billing.sweep_expired_holds",objective="availability",revision="e16395ab"}[1h])) + (sum(slo:unfinished_runs:increase1h{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0))) or ((sum(slo:unfinished_runs:increase1h{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0)) > 0)) > 0)'
+        labels:
+          application: showcase
+          objective: availability
+          revision: e16395ab
+          slo: billing.sweep_expired_holds
+          window: 30d
+        record: 'slo:error_ratio:rate1h'
+      - expr: '((sum(increase(symfony_slo_events_total{application="showcase",component=~"billing",slo="billing.sweep_expired_holds",objective="availability",revision="e16395ab"}[6h])) + (sum(slo:unfinished_runs:increase6h{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0))) or ((sum(slo:unfinished_runs:increase6h{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0)) > 0)) / 21600'
+        labels:
+          application: showcase
+          objective: availability
+          revision: e16395ab
+          slo: billing.sweep_expired_holds
+          window: 30d
+        record: 'slo:events:rate6h'
+      - expr: '((sum(increase(symfony_slo_events_total{application="showcase",component=~"billing",slo="billing.sweep_expired_holds",objective="availability",revision="e16395ab",result="bad"}[6h])) or vector(0)) + (sum(slo:unfinished_runs:increase6h{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0))) / (((sum(increase(symfony_slo_events_total{application="showcase",component=~"billing",slo="billing.sweep_expired_holds",objective="availability",revision="e16395ab"}[6h])) + (sum(slo:unfinished_runs:increase6h{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0))) or ((sum(slo:unfinished_runs:increase6h{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0)) > 0)) > 0)'
+        labels:
+          application: showcase
+          objective: availability
+          revision: e16395ab
+          slo: billing.sweep_expired_holds
+          window: 30d
+        record: 'slo:error_ratio:rate6h'
+      - expr: vector(0.99)
+        labels:
+          application: showcase
+          objective: availability
+          revision: e16395ab
+          slo: billing.sweep_expired_holds
+          window: 30d
+        record: 'slo:objective:target'
+  - interval: 5m
+    name: slo-billing.sweep_expired_holds-window
+    rules:
+      - expr: '(sum(sum_over_time(slo:unfinished_runs:step{application="showcase",slo="billing.sweep_expired_holds",objective=""}[3d])) or vector(0))'
+        labels:
+          application: showcase
+          slo: billing.sweep_expired_holds
+          window: 30d
+        record: 'slo:unfinished_runs:increase3d'
+      - expr: '(sum(sum_over_time(slo:unfinished_runs:step{application="showcase",slo="billing.sweep_expired_holds",objective=""}[30d])) or vector(0))'
+        labels:
+          application: showcase
+          slo: billing.sweep_expired_holds
+          window: 30d
+        record: 'slo:unfinished_runs:increase30d'
+      - expr: '((sum(increase(symfony_slo_events_total{application="showcase",component=~"billing",slo="billing.sweep_expired_holds",objective="availability",revision="e16395ab"}[3d])) + (sum(slo:unfinished_runs:increase3d{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0))) or ((sum(slo:unfinished_runs:increase3d{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0)) > 0)) / 259200'
+        labels:
+          application: showcase
+          objective: availability
+          revision: e16395ab
+          slo: billing.sweep_expired_holds
+          window: 30d
+        record: 'slo:events:rate3d'
+      - expr: '((sum(increase(symfony_slo_events_total{application="showcase",component=~"billing",slo="billing.sweep_expired_holds",objective="availability",revision="e16395ab",result="bad"}[3d])) or vector(0)) + (sum(slo:unfinished_runs:increase3d{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0))) / (((sum(increase(symfony_slo_events_total{application="showcase",component=~"billing",slo="billing.sweep_expired_holds",objective="availability",revision="e16395ab"}[3d])) + (sum(slo:unfinished_runs:increase3d{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0))) or ((sum(slo:unfinished_runs:increase3d{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0)) > 0)) > 0)'
+        labels:
+          application: showcase
+          objective: availability
+          revision: e16395ab
+          slo: billing.sweep_expired_holds
+          window: 30d
+        record: 'slo:error_ratio:rate3d'
+      - expr: '1 - (((sum(increase(symfony_slo_events_total{application="showcase",component=~"billing",slo="billing.sweep_expired_holds",objective="availability",revision="e16395ab",result="bad"}[30d])) or vector(0)) + (sum(slo:unfinished_runs:increase30d{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0))) / (((sum(increase(symfony_slo_events_total{application="showcase",component=~"billing",slo="billing.sweep_expired_holds",objective="availability",revision="e16395ab"}[30d])) + (sum(slo:unfinished_runs:increase30d{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0))) or ((sum(slo:unfinished_runs:increase30d{application="showcase",slo="billing.sweep_expired_holds",objective=""}) or vector(0)) > 0)) > 0))'
+        labels:
+          application: showcase
+          objective: availability
+          revision: e16395ab
+          slo: billing.sweep_expired_holds
+          window: 30d
+        record: 'slo:sli:ratio'
+      - expr: '1 - (1 - slo:sli:ratio{application="showcase",slo="billing.sweep_expired_holds",objective="availability"}) / 0.01'
+        labels:
+          application: showcase
+          objective: availability
+          revision: e16395ab
+          slo: billing.sweep_expired_holds
+          window: 30d
+        record: 'slo:error_budget:remaining'
+      - expr: 'clamp((time() - min_over_time(timestamp(sum(symfony_slo_events_total{application="showcase",component=~"billing",slo="billing.sweep_expired_holds",objective="availability",revision="e16395ab"}) or sum(symfony_slo_scheduled_task_started_total{application="showcase",component=~"billing",task="message:App\\Scheduler\\SweepExpiredHolds"}))[721h:1h])) / 2592000, 0, 1)'
+        labels:
+          application: showcase
+          objective: availability
+          revision: e16395ab
+          slo: billing.sweep_expired_holds
+          window: 30d
+        record: 'slo:window:coverage_ratio'

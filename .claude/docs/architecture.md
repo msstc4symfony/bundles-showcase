@@ -12,7 +12,7 @@
 | `elasticsearch` | `elasticsearch:9.5.5` | single-node, без security | поиск заказов (только orders) |
 | `billing` | `app` (APP=billing) | RoadRunner (только `/_/metrics`, `/_/healthcheck/*`) | — |
 | `billing-worker` | `app` (APP=billing) | `messenger:consume process_payment` | платёж + ответ `PaymentProcessed` |
-| `billing-scheduler` | `app` (APP=billing) | `messenger:consume scheduler_billing` | расписание `billing`: `ReconcilePayments` каждые 15 с (SLO `billing.reconcile_payments`) |
+| `billing-scheduler` | `app` (APP=billing) | `messenger:consume scheduler_billing scheduler_billing_sweeps` | расписание `billing`: `ReconcilePayments` каждые 15 с (SLO `billing.reconcile_payments`); ручное расписание `billing_sweeps` (`BillingSweepsSchedule`): `SweepExpiredHolds` каждые 20 с (SLO `billing.sweep_expired_holds`) |
 | `billing-migrate` | `app` (APP=billing) | one-shot миграции | — |
 | `gateway-sampled` | `app` (APP=gateway) | RoadRunner | gateway с `TRACING_SAMPLING_RATIO=0.5` (у `gateway` env по умолчанию `1`) — только для `sampling.feature`; Prometheus его не скрейпит |
 | `baggage-echo` | `php:8.5.13-cli` | `php -S` + `docker/baggage-echo/echo.php` | хост вне `allowed_hosts` gateway: логирует `trace_id`, `path`, `traceparent`, `tracestate`, `baggage` для e2e (кроме `/_/*`); gateway ждёт его healthy только ради `up --wait` перед e2e |
@@ -139,6 +139,7 @@ Loki не опубликован. Локально у владельца 8080 и
   С 2026-11-25 UTC: slo-bundle ^1.2 (все приложения; SLO на задачах Scheduler), billing — `symfony/scheduler` 8.1.*.
   С 2026-12-01 UTC: slo-bundle ^1.5 (все приложения; консольные команды вне Messenger измеряются как `scheduled_task`).
   С 2026-12-09 UTC: slo-bundle ^1.6 (все приложения; алерт `SloScheduledTaskNotRunning`, gauge `symfony_slo_scheduled_task_last_started_timestamp_seconds{task}`).
+  С 2026-12-09 UTC: slo-bundle ^1.7 (все приложения; `#[ScheduledTask]` на сообщении ручного расписания → точка `scheduled_task:message:<FQCN>`).
 
 ## SLO (slo-bundle, 2026-11-22 UTC)
 
@@ -149,6 +150,7 @@ Loki не опубликован. Локально у владельца 8080 и
 | `orders.create_order` | Action `App\Application\Order\Create\Action` | Availability 99.9, Latency 300ms/99 (не бакет logic) | existing_series, dedicated |
 | `orders.search_index` | операция в `ElasticaOrderIndex::add()` (`msstc4symfony_slo.operations`) | Availability 99, Latency 100ms/99 | dedicated, dedicated |
 | `billing.reconcile_payments` | задача Scheduler `App\Scheduler\ReconcilePayments::__invoke` (`#[AsPeriodicTask(15, schedule: 'billing')]`, billing-scheduler) | Availability 99, Latency 5s/99 (deadline = порог 5s) | dedicated, dedicated |
+| `billing.sweep_expired_holds` | сообщение `App\Scheduler\SweepExpiredHolds` (`#[ScheduledTask]`, ручное расписание `#[AsSchedule('billing_sweeps')]` `BillingSweepsSchedule`, каждые 20 с; `#[Slo]` на `SweepExpiredHoldsHandler::__invoke`, точка `scheduled_task:message:App\Scheduler\SweepExpiredHolds`) | Availability 99, deadline 10s, stoppedAfter 5m (declared) | dedicated |
 | `billing.close_day` | консольная команда `app:billing:close-day` (`App\Console\CloseDayCommand`, точка `scheduled_task:command:app:billing:close-day`) | Availability 99, deadline 1m | dedicated |
 
 - Остальные маршруты и хендлеры — `#[IgnoreMonitoring(reason)]`, coverage-гейт с дефолтными процентами;
@@ -208,7 +210,9 @@ Loki не опубликован. Локально у владельца 8080 и
   good/success или bad/error по `task='command:app:billing:close-day'`.
 - Шаг `SchedulerContext` «within N seconds the scheduled task "<task>" started at most M seconds ago» (2026-12-09 UTC):
   `time() - max(symfony_slo_scheduled_task_last_started_timestamp_seconds{task='…'})` в [-5, M]; в scheduler.feature
-  (reconcile) и console.feature (после успешного close-day). `<task>` — значение метки PromQL (`\\` в фиче).
+  (reconcile, sweep) и console.feature (после успешного close-day). `<task>` — значение метки PromQL (`\\` в фиче).
+- scheduler.feature, сценарий ручного расписания (2026-12-09 UTC): good/success, равный рост started/finished и свежий
+  last-started по `task='message:App\\Scheduler\\SweepExpiredHolds'`. Расписание проверяет `tests/Unit/Scheduler/BillingSweepsScheduleTest`.
 
 ## Конфигурация бандлов 2.2 (2026-10-23 UTC)
 
