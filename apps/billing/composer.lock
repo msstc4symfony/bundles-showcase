@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5dedde8f88ef3c154f27420093b2e01d",
+    "content-hash": "0c63ccdd52772b52fd45c6ea01f92985",
     "packages": [
         {
             "name": "baldinof/roadrunner-bundle",
@@ -2579,16 +2579,16 @@
         },
         {
             "name": "msstc4symfony/slo-bundle",
-            "version": "v1.6.0",
+            "version": "v1.6.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/msstc4symfony/slo-bundle.git",
-                "reference": "ba8cc73d3683210ee43695a8ced4b759f238b2b2"
+                "reference": "572404afd094f3d805a6ae26659ecf71bd2e7d0c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/msstc4symfony/slo-bundle/zipball/ba8cc73d3683210ee43695a8ced4b759f238b2b2",
-                "reference": "ba8cc73d3683210ee43695a8ced4b759f238b2b2",
+                "url": "https://api.github.com/repos/msstc4symfony/slo-bundle/zipball/572404afd094f3d805a6ae26659ecf71bd2e7d0c",
+                "reference": "572404afd094f3d805a6ae26659ecf71bd2e7d0c",
                 "shasum": ""
             },
             "require": {
@@ -2656,10 +2656,10 @@
             ],
             "support": {
                 "issues": "https://github.com/msstc4symfony/slo-bundle/issues",
-                "source": "https://github.com/msstc4symfony/slo-bundle/tree/v1.6.0"
+                "source": "https://github.com/msstc4symfony/slo-bundle/tree/v1.6.1"
             },
-            "time": "2026-12-09T09:13:50+00:00",
-            "published-time": "2026-12-09T09:17:16+00:00"
+            "time": "2026-12-09T10:23:04+00:00",
+            "published-time": "2026-12-09T10:30:18+00:00"
         },
         {
             "name": "msstc4symfony/sql-labeller",
