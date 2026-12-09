@@ -13,9 +13,11 @@ use Symfony\Component\Scheduler\ScheduleProviderInterface;
 #[AsSchedule('billing_sweeps')]
 final readonly class BillingSweepsSchedule implements ScheduleProviderInterface
 {
+    public const string PERIOD = '20 seconds';
+
     #[Override]
     public function getSchedule(): Schedule
     {
-        return new Schedule()->add(RecurringMessage::every('20 seconds', new SweepExpiredHolds()));
+        return new Schedule()->add(RecurringMessage::every(self::PERIOD, new SweepExpiredHolds()));
     }
 }

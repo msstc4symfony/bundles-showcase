@@ -17,7 +17,7 @@ final class BillingSweepsScheduleTest extends TestCase
         $recurring = new BillingSweepsSchedule()->getSchedule()->getRecurringMessages();
         self::assertCount(1, $recurring);
         $trigger = $recurring[0]->getTrigger();
-        self::assertSame('every 20 seconds', (string) $trigger);
+        self::assertSame('every ' . BillingSweepsSchedule::PERIOD, (string) $trigger);
 
         $context = new MessageContext('billing_sweeps', $recurring[0]->getId(), $trigger, new DateTimeImmutable());
         $messages = [...$recurring[0]->getMessages($context)];
