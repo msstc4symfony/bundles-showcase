@@ -16,3 +16,7 @@ Feature: A scheduled task is measured by its SLO and its run metrics
     Then within 20 seconds "symfony_slo_scheduled_task_finished_total{task='App\\Scheduler\\ReconcilePayments::__invoke',outcome='error'}" grows by at least 1
     And within 45 seconds "symfony_slo_scheduled_task_finished_total{task='App\\Scheduler\\ReconcilePayments::__invoke',outcome='success'}" grows by at least 1
     And within 20 seconds "symfony_slo_scheduled_task_started_total{task='App\\Scheduler\\ReconcilePayments::__invoke'}" and "symfony_slo_scheduled_task_finished_total{task='App\\Scheduler\\ReconcilePayments::__invoke'}" have grown equally
+
+  # SloScheduledTaskNotRunning reads this gauge (6m for this task, derived from its 15 s period).
+  Scenario: Every run records when the task last started
+    Then within 45 seconds the scheduled task "App\\Scheduler\\ReconcilePayments::__invoke" started at most 120 seconds ago
