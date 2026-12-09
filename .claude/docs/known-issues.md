@@ -690,3 +690,21 @@
   Composer 2.10 удаляет из lock поля `published-time` (их пишет 2.11) — lock обновлять образом 2.11, иначе шумный diff.
 - Репозиторий showcase вне песочницы Claude, запущенной из monitor-bundle: запись и docker — только без песочницы.
 
+
+## slo-bundle 1.6: SloScheduledTaskNotRunning (2026-12-09 UTC)
+
+- Группы `slo-billing.close_day-not-running` (declared `stoppedAfter: '25h'`: у команды нет расписания, без него алерта
+  нет) и `slo-billing.reconcile_payments-not-running` (derived `6m` из периода 15 с; `slo:list`, колонка «Stopped after»).
+  По два правила: `reason=stale` (`time() - max(gauge) > N`) и `reason=never_started` (`absent(gauge)`, `for: N`).
+  Ревизии не изменились (`stoppedAfter` в revision не входит).
+- Апгрейд дрейфует `slo:generate --check`: billing — `slo-alerts.rules.yml`, `slo-scheduled-tasks.json` (таблица
+  «Since last start»); все три — `slo-alertmanager{,-routes}.yml` (matcher `alertname=~"…|SloScheduledTaskNotRunning"`)
+  и `docker/observability/alertmanager.yml`. После `make slo-generate` на работающем стеке — `docker compose restart alertmanager`.
+- `alerting.feature` не задет: шаги фильтруют `alertname="SloErrorBudgetBurn"`. Новый алерт на свежем стеке не горит
+  (reconcile стартует каждые 15 с; close-day ждёт 25 ч). Стек старше 25 ч без запуска close-day → ticket
+  `SloScheduledTaskNotRunning` в `slo-ticket` — ожидаемо.
+- Lock-и обновлены `composer:2.11.3` в Docker (`update msstc4symfony/slo-bundle --no-install --no-scripts
+  --ignore-platform-req='ext-*'`), git@ в lock не появились; `dragonmantank/cron-expression` не нужен (в billing нет
+  `#[AsCronTask]`).
+- Локальный `e2e/vendor` бывает без dev-пакетов (нет phpunit) → `make check` падает на PHPStan e2e
+  (`extends unknown class PHPUnit\Framework\TestCase`): `cd e2e && composer install`.

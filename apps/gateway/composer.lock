@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8fbce54d40ba5fcd2e83e05d322b8932",
+    "content-hash": "5b7f2064ac5ff250c79826076dd51047",
     "packages": [
         {
             "name": "baldinof/roadrunner-bundle",
@@ -881,16 +881,16 @@
         },
         {
             "name": "msstc4symfony/slo-bundle",
-            "version": "v1.5.0",
+            "version": "v1.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/msstc4symfony/slo-bundle.git",
-                "reference": "07557a7b2b2716a830242da27a379c9ffcb5dda2"
+                "reference": "ba8cc73d3683210ee43695a8ced4b759f238b2b2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/msstc4symfony/slo-bundle/zipball/07557a7b2b2716a830242da27a379c9ffcb5dda2",
-                "reference": "07557a7b2b2716a830242da27a379c9ffcb5dda2",
+                "url": "https://api.github.com/repos/msstc4symfony/slo-bundle/zipball/ba8cc73d3683210ee43695a8ced4b759f238b2b2",
+                "reference": "ba8cc73d3683210ee43695a8ced4b759f238b2b2",
                 "shasum": ""
             },
             "require": {
@@ -910,6 +910,7 @@
                 "symfony/symfony": "*"
             },
             "require-dev": {
+                "dragonmantank/cron-expression": "^3.1",
                 "friendsofphp/php-cs-fixer": "^3.76",
                 "justinrainbow/json-schema": "^6.6",
                 "phpstan/extension-installer": "^1.4",
@@ -918,10 +919,10 @@
                 "phpstan/phpstan-symfony": "^2.0",
                 "phpunit/phpunit": ">=11.0",
                 "rector/rector": "^2.1",
-                "roave/security-advisories": "dev-latest",
                 "symfony/framework-bundle": "^7.4|^8.0"
             },
             "suggest": {
+                "dragonmantank/cron-expression": "To derive the stopped-after interval of #[AsCronTask] tasks",
                 "msstc4symfony/logic-bundle": "To declare SLOs on logic-bundle Actions (with msstc4symfony/slo-bridge-logic)",
                 "msstc4symfony/slo-bridge-logic": "To discover and measure msstc4symfony/logic-bundle Actions as SLO points",
                 "msstc4symfony/slo-bridge-profiling": "To open a msstc4symfony/profiling-bundle span around every SLO operation",
@@ -957,10 +958,10 @@
             ],
             "support": {
                 "issues": "https://github.com/msstc4symfony/slo-bundle/issues",
-                "source": "https://github.com/msstc4symfony/slo-bundle/tree/v1.5.0"
+                "source": "https://github.com/msstc4symfony/slo-bundle/tree/v1.6.0"
             },
-            "time": "2026-12-01T05:45:22+00:00",
-            "published-time": "2026-12-04T05:52:17+00:00"
+            "time": "2026-12-09T09:13:50+00:00",
+            "published-time": "2026-12-09T09:17:16+00:00"
         },
         {
             "name": "msstc4symfony/sql-labeller",

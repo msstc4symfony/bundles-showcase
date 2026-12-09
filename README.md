@@ -328,6 +328,12 @@ new revision.
 
 The 30-day recording rules are evaluated every 5 minutes (group `slo-<name>-window`), the
 short-window rules and the alerts every minute (group `slo-<name>`).
+Each scheduled task also has `SloScheduledTaskNotRunning` (severity `ticket`, group `slo-<name>-not-running`, every
+minute), which fires when the task has not started for longer than its stopped-after interval, read from the gauge
+`symfony_slo_scheduled_task_last_started_timestamp_seconds{task}`: `6m` for `ReconcilePayments` (derived from its
+15-second period) and `25h` for `app:billing:close-day` (declared, `#[Slo(stoppedAfter: '25h')]`: a command has no
+schedule to derive it from). The close-day command runs only when e2e or you run it, so on a stack older than 25 hours
+without a run its `never_started` / `stale` alert fires and reaches `slo-ticket`.
 
 ### SLO alerts
 

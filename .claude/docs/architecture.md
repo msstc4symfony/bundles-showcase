@@ -138,6 +138,7 @@ Loki не опубликован. Локально у владельца 8080 и
   RC разрешены только явным RC-ограничением в корневом `require` (`minimum-stability: stable`).
   С 2026-11-25 UTC: slo-bundle ^1.2 (все приложения; SLO на задачах Scheduler), billing — `symfony/scheduler` 8.1.*.
   С 2026-12-01 UTC: slo-bundle ^1.5 (все приложения; консольные команды вне Messenger измеряются как `scheduled_task`).
+  С 2026-12-09 UTC: slo-bundle ^1.6 (все приложения; алерт `SloScheduledTaskNotRunning`, gauge `symfony_slo_scheduled_task_last_started_timestamp_seconds{task}`).
 
 ## SLO (slo-bundle, 2026-11-22 UTC)
 
@@ -205,6 +206,9 @@ Loki не опубликован. Локально у владельца 8080 и
 - `features/console.feature` + `ConsoleContext` (2026-12-01 UTC): `bin/console app:billing:close-day [--fail]` в
   billing-scheduler через `DockerClient::execResult` → `ExecResult` (docker exec без TTY; ненулевой код — результат, а не исключение; fail-шаг сверяет ещё и текст ошибки команды, потому что код 1 возвращает и сам docker CLI) →
   good/success или bad/error по `task='command:app:billing:close-day'`.
+- Шаг `SchedulerContext` «within N seconds the scheduled task "<task>" started at most M seconds ago» (2026-12-09 UTC):
+  `time() - max(symfony_slo_scheduled_task_last_started_timestamp_seconds{task='…'})` в [-5, M]; в scheduler.feature
+  (reconcile) и console.feature (после успешного close-day). `<task>` — значение метки PromQL (`\\` в фиче).
 
 ## Конфигурация бандлов 2.2 (2026-10-23 UTC)
 

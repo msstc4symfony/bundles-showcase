@@ -21,7 +21,7 @@ route:
         - slo
         - objective
       matchers:
-        - 'alertname=~"SloErrorBudgetBurn|SloNoEvents"'
+        - 'alertname=~"SloErrorBudgetBurn|SloNoEvents|SloScheduledTaskNotRunning"'
         - 'application="showcase"'
       routes:
         - matchers:

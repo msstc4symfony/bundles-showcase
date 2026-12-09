@@ -12,7 +12,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand('app:billing:close-day', 'Closes the billing day (showcase: no-op)')]
-#[Slo(name: 'billing.close_day', objectives: [new Availability(99)], deadline: '1m')]
+#[Slo(name: 'billing.close_day', objectives: [new Availability(99)], deadline: '1m', stoppedAfter: '25h')]
 final readonly class CloseDayCommand
 {
     public function __invoke(SymfonyStyle $io, #[Option('Fail the run, to demonstrate a bad event')] bool $fail = false): int

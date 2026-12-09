@@ -21,6 +21,30 @@ groups:
           severity: ticket
           slo: billing.close_day
   - interval: 1m
+    name: slo-billing.close_day-not-running
+    rules:
+      - alert: SloScheduledTaskNotRunning
+        annotations:
+          summary: 'Scheduled task command:app:billing:close-day of SLO billing.close_day has not started for more than 25h'
+        expr: 'time() - max(symfony_slo_scheduled_task_last_started_timestamp_seconds{application="showcase",component=~"billing",task="command:app:billing:close-day"}) > 90000'
+        labels:
+          application: showcase
+          reason: stale
+          severity: ticket
+          slo: billing.close_day
+          task: 'command:app:billing:close-day'
+      - alert: SloScheduledTaskNotRunning
+        annotations:
+          summary: 'Scheduled task command:app:billing:close-day of SLO billing.close_day has not started for more than 25h'
+        expr: 'absent(symfony_slo_scheduled_task_last_started_timestamp_seconds{application="showcase",component=~"billing",task="command:app:billing:close-day"})'
+        for: 25h
+        labels:
+          application: showcase
+          reason: never_started
+          severity: ticket
+          slo: billing.close_day
+          task: 'command:app:billing:close-day'
+  - interval: 1m
     name: slo-billing.process_payment
     rules:
       - alert: SloErrorBudgetBurn
@@ -98,3 +122,27 @@ groups:
           objective: latency
           severity: ticket
           slo: billing.reconcile_payments
+  - interval: 1m
+    name: slo-billing.reconcile_payments-not-running
+    rules:
+      - alert: SloScheduledTaskNotRunning
+        annotations:
+          summary: 'Scheduled task App\Scheduler\ReconcilePayments::__invoke of SLO billing.reconcile_payments has not started for more than 6m'
+        expr: 'time() - max(symfony_slo_scheduled_task_last_started_timestamp_seconds{application="showcase",component=~"billing",task="App\\Scheduler\\ReconcilePayments::__invoke"}) > 360'
+        labels:
+          application: showcase
+          reason: stale
+          severity: ticket
+          slo: billing.reconcile_payments
+          task: 'App\Scheduler\ReconcilePayments::__invoke'
+      - alert: SloScheduledTaskNotRunning
+        annotations:
+          summary: 'Scheduled task App\Scheduler\ReconcilePayments::__invoke of SLO billing.reconcile_payments has not started for more than 6m'
+        expr: 'absent(symfony_slo_scheduled_task_last_started_timestamp_seconds{application="showcase",component=~"billing",task="App\\Scheduler\\ReconcilePayments::__invoke"})'
+        for: 6m
+        labels:
+          application: showcase
+          reason: never_started
+          severity: ticket
+          slo: billing.reconcile_payments
+          task: 'App\Scheduler\ReconcilePayments::__invoke'

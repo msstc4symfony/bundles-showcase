@@ -206,14 +206,94 @@
             "type": "stat"
         },
         {
+            "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "noValue": "No data",
+                    "unit": "s"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 0,
+                "y": 16
+            },
+            "id": 5,
+            "options": {
+                "showHeader": true
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "${datasource}"
+                    },
+                    "expr": "time() - max by (task) (symfony_slo_scheduled_task_last_started_timestamp_seconds{application=\"$application\",component=~\"$component\",task=~\"App\\\\\\\\Scheduler\\\\\\\\ReconcilePayments\\\\:\\\\:__invoke|command\\\\:app\\\\:billing\\\\:close\\\\-day\"})",
+                    "format": "table",
+                    "instant": true,
+                    "legendFormat": "",
+                    "range": false,
+                    "refId": "A"
+                },
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "${datasource}"
+                    },
+                    "expr": "label_replace(vector(360), \"task\", \"App\\\\Scheduler\\\\ReconcilePayments::__invoke\", \"\", \"\") or label_replace(vector(90000), \"task\", \"command:app:billing:close-day\", \"\", \"\")",
+                    "format": "table",
+                    "instant": true,
+                    "legendFormat": "",
+                    "range": false,
+                    "refId": "B"
+                }
+            ],
+            "title": "Since last start",
+            "transformations": [
+                {
+                    "id": "merge",
+                    "options": {}
+                },
+                {
+                    "id": "organize",
+                    "options": {
+                        "excludeByName": {
+                            "Time": true
+                        },
+                        "renameByName": {
+                            "Value": "Since last start",
+                            "Value #A": "Since last start",
+                            "Value #B": "Stopped after"
+                        }
+                    }
+                },
+                {
+                    "id": "sortBy",
+                    "options": {
+                        "sort": [
+                            {
+                                "field": "task"
+                            }
+                        ]
+                    }
+                }
+            ],
+            "type": "table"
+        },
+        {
             "collapsed": false,
             "gridPos": {
                 "h": 1,
                 "w": 24,
                 "x": 0,
-                "y": 16
+                "y": 24
             },
-            "id": 5,
+            "id": 6,
             "panels": [],
             "title": "billing.close_day / availability",
             "type": "row"
@@ -234,9 +314,9 @@
                 "h": 6,
                 "w": 3,
                 "x": 0,
-                "y": 17
+                "y": 25
             },
-            "id": 6,
+            "id": 7,
             "options": {
                 "colorMode": "value",
                 "graphMode": "none",
@@ -295,9 +375,9 @@
                 "h": 6,
                 "w": 3,
                 "x": 3,
-                "y": 17
+                "y": 25
             },
-            "id": 7,
+            "id": 8,
             "options": {
                 "colorMode": "value",
                 "graphMode": "none",
@@ -362,9 +442,9 @@
                 "h": 6,
                 "w": 4,
                 "x": 6,
-                "y": 17
+                "y": 25
             },
-            "id": 8,
+            "id": 9,
             "options": {
                 "reduceOptions": {
                     "calcs": [
@@ -432,9 +512,9 @@
                 "h": 6,
                 "w": 3,
                 "x": 10,
-                "y": 17
+                "y": 25
             },
-            "id": 9,
+            "id": 10,
             "options": {
                 "colorMode": "value",
                 "graphMode": "none",
@@ -477,9 +557,9 @@
                 "h": 6,
                 "w": 4,
                 "x": 13,
-                "y": 17
+                "y": 25
             },
-            "id": 10,
+            "id": 11,
             "options": {
                 "colorMode": "value",
                 "graphMode": "none",
@@ -522,9 +602,9 @@
                 "h": 6,
                 "w": 7,
                 "x": 17,
-                "y": 17
+                "y": 25
             },
-            "id": 11,
+            "id": 12,
             "options": {
                 "legend": {
                     "calcs": [],
@@ -566,9 +646,9 @@
                 "h": 1,
                 "w": 24,
                 "x": 0,
-                "y": 23
+                "y": 31
             },
-            "id": 12,
+            "id": 13,
             "panels": [],
             "title": "billing.reconcile_payments / availability",
             "type": "row"
@@ -589,9 +669,9 @@
                 "h": 6,
                 "w": 3,
                 "x": 0,
-                "y": 24
+                "y": 32
             },
-            "id": 13,
+            "id": 14,
             "options": {
                 "colorMode": "value",
                 "graphMode": "none",
@@ -650,9 +730,9 @@
                 "h": 6,
                 "w": 3,
                 "x": 3,
-                "y": 24
+                "y": 32
             },
-            "id": 14,
+            "id": 15,
             "options": {
                 "colorMode": "value",
                 "graphMode": "none",
@@ -717,9 +797,9 @@
                 "h": 6,
                 "w": 4,
                 "x": 6,
-                "y": 24
+                "y": 32
             },
-            "id": 15,
+            "id": 16,
             "options": {
                 "reduceOptions": {
                     "calcs": [
@@ -787,9 +867,9 @@
                 "h": 6,
                 "w": 3,
                 "x": 10,
-                "y": 24
+                "y": 32
             },
-            "id": 16,
+            "id": 17,
             "options": {
                 "colorMode": "value",
                 "graphMode": "none",
@@ -832,9 +912,9 @@
                 "h": 6,
                 "w": 4,
                 "x": 13,
-                "y": 24
+                "y": 32
             },
-            "id": 17,
+            "id": 18,
             "options": {
                 "colorMode": "value",
                 "graphMode": "none",
@@ -877,9 +957,9 @@
                 "h": 6,
                 "w": 7,
                 "x": 17,
-                "y": 24
+                "y": 32
             },
-            "id": 18,
+            "id": 19,
             "options": {
                 "legend": {
                     "calcs": [],
@@ -921,9 +1001,9 @@
                 "h": 1,
                 "w": 24,
                 "x": 0,
-                "y": 30
+                "y": 38
             },
-            "id": 19,
+            "id": 20,
             "panels": [],
             "title": "billing.reconcile_payments / latency",
             "type": "row"
@@ -944,9 +1024,9 @@
                 "h": 6,
                 "w": 3,
                 "x": 0,
-                "y": 31
+                "y": 39
             },
-            "id": 20,
+            "id": 21,
             "options": {
                 "colorMode": "value",
                 "graphMode": "none",
@@ -1005,9 +1085,9 @@
                 "h": 6,
                 "w": 3,
                 "x": 3,
-                "y": 31
+                "y": 39
             },
-            "id": 21,
+            "id": 22,
             "options": {
                 "colorMode": "value",
                 "graphMode": "none",
@@ -1072,9 +1152,9 @@
                 "h": 6,
                 "w": 4,
                 "x": 6,
-                "y": 31
+                "y": 39
             },
-            "id": 22,
+            "id": 23,
             "options": {
                 "reduceOptions": {
                     "calcs": [
@@ -1142,9 +1222,9 @@
                 "h": 6,
                 "w": 3,
                 "x": 10,
-                "y": 31
+                "y": 39
             },
-            "id": 23,
+            "id": 24,
             "options": {
                 "colorMode": "value",
                 "graphMode": "none",
@@ -1187,9 +1267,9 @@
                 "h": 6,
                 "w": 4,
                 "x": 13,
-                "y": 31
+                "y": 39
             },
-            "id": 24,
+            "id": 25,
             "options": {
                 "colorMode": "value",
                 "graphMode": "none",
@@ -1232,9 +1312,9 @@
                 "h": 6,
                 "w": 7,
                 "x": 17,
-                "y": 31
+                "y": 39
             },
-            "id": 25,
+            "id": 26,
             "options": {
                 "legend": {
                     "calcs": [],
