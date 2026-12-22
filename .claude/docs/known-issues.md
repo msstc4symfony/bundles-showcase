@@ -722,3 +722,20 @@
 - После апгрейда до 1.7 у gateway и orders `slo:generate` ничего не переписал; в billing (с новым SLO) изменились 5 файлов
   (recording, alerts, overview, scheduled-tasks, coverage), Alertmanager-файлы не изменились. Lock-и — `composer:2.11.3` в Docker, как в 1.6.
 - e2e 2026-12-09 UTC: 55/55 + @chaos 7/7 с первого прогона; сценарий ручного расписания проходит за ~20–40 с.
+
+## CVE-волна Symfony/Guzzle и roadrunner-bundle 3.6 (2026-12-22 UTC)
+
+- `composer audit` всех пяти lock-ов был красным: Symfony 8.1.13 → 8.1.15 (http-foundation, http-kernel, security-*,
+  serializer, routing, …), guzzle 7.19.1, `spiral/roadrunner-http` 4.2.3 (PKSA-bn3k-64p6-m14n, заголовки с `_`),
+  `baldinof/roadrunner-bundle` 3.6.0. Обновлялись только пакеты из аудита: `composer update <пакеты> -W`.
+- roadrunner-bundle 3.6 тянет новые имена пакетов: `spiral/roadrunner-worker` / `spiral/goridge` /
+  `roadrunner-php/roadrunner-api-dto` заменены на `roadrunner/worker` / `roadrunner/goridge` / `roadrunner/api-dto`
+  (+ метапакет `roadrunner/roadrunner`). Бинарь RoadRunner в образе прежний (`roadrunner:2025.1.15`); worker_reset.feature
+  зелёный.
+- `make up` на остановленном, но не удалённом стеке (`make down` не было) оставляет старый том Prometheus: backfill
+  пропускается, и падают alerting.feature:8 и slo.feature:32 («NoData до первого события»). Перед e2e — `make down`.
+- Локальный PHP 8.4.17 `roave/security-advisories` считает уязвимым (нужен ≥ 8.4.29): в репозиториях с roave локальный
+  `composer update` не резолвится, пока системный PHP не обновлён (или `config.platform.php`).
+- e2e 2026-12-22 UTC: 55/55 на чистом стеке; `@chaos` 6/7 — `health.feature:21` (Redis) мигает на разных шагах
+  (503→, 201→502, «readiness did not go down»). База на старых lock-ах на чистом стеке падает так же (6/7, шаг
+  readiness) — нестабильность была до обновления, не регрессия; одиночный `--name` прогон сценария зелёный.
